@@ -1,12 +1,11 @@
-// Calibration for lexical recall, measured against the real Kalabiyou assets.
+// Calibration for lexical recall against the original Atlas regression assets.
 //
 // The sweep exists to *derive* the policy rather than pick numbers that feel
 // right — and it changed the design. The first attempt gated on a BM25 score
 // floor alone; the measured distribution killed that idea:
 //
-//   「欧泊是干什么的」 → the 欧泊 entry        0.727   (wanted)
-//   「晚饭吃什么」     → the father entry     2.198   (junk, via 什么)
-//   「你父亲怎么了」   → the father entry     3.525   (wanted)
+//   「你父亲怎么了」   → the 陆亭 entry       1.996   (wanted)
+//   「两次就能确认吗」 → the 雾灯 entry       4.228   (body-only match)
 //
 // The ranges overlap outright, so no floor separates them: raw BM25 scores are
 // not comparable across queries. What does separate them is whether the query
@@ -35,23 +34,23 @@ class _Case {
 ///
 /// Every entry here is a *verified* keyword miss — see the
 /// `the keyword path really does miss these probes` test, which fails if any of
-/// them starts matching literally. That guard matters: 「欧泊是干什么的」 looks
-/// like a good sample but contains the key 「欧泊」 verbatim, so keyword matching
+/// them starts matching literally. That guard matters: 「线缆队是干什么的」 looks
+/// like a good sample but contains the key 「线缆队」 verbatim, so keyword matching
 /// already handles it and listing it would make these assertions pass for the
 /// wrong reason.
 ///
 /// The pattern each miss shares: the author wrote a *longer* key than the user
-/// types (米雪儿的父亲 / 回归地球 / 狄拉克矿区 / 星芒咖啡 / 轮回治疗法 /
-/// 官方政府). Substring matching only fires when the probe contains the whole
+/// types (陆离的父亲 / 线缆队 / 夜巡队 / 记录组 / 值班长 / 巡堤员).
+/// Substring matching only fires when the probe contains the whole
 /// key, which is backwards — the user says the short form.
 const _cases = <_Case>[
-  _Case('你父亲怎么了', 'klbq-collapse:3'), // key 米雪儿的父亲
-  _Case('他的父亲还好吗', 'klbq-collapse:3'),
-  _Case('他们要回地球吗', 'klbq-factions:1'), // key 回归地球
-  _Case('那个矿区危险吗', 'klbq-worldview-core:3'), // key 狄拉克矿区
-  _Case('咖啡店在哪', 'klbq-factions:7'), // key 星芒咖啡
-  _Case('有什么治疗方法', 'klbq-collapse:1'), // key 轮回治疗法
-  _Case('政府是怎么管事的', 'klbq-factions:0'), // key 官方政府
+  _Case('你父亲怎么了', 'atlas-weather:3'), // key 陆离的父亲
+  _Case('他的父亲还好吗', 'atlas-weather:3'),
+  _Case('线缆是干什么的', 'atlas-crews:0'), // key 线缆队
+  _Case('夜巡要去哪', 'atlas-crews:1'), // key 夜巡队
+  _Case('谁负责记录', 'atlas-crews:2'), // key 记录组
+  _Case('值班怎么安排', 'atlas-crews:4'), // key 值班长
+  _Case('巡堤有什么装备', 'atlas-crews:5'), // key 巡堤员
   _Case('今天天气不错', null),
   _Case('晚饭吃什么', null),
   _Case('哈哈哈', null),
@@ -68,10 +67,14 @@ void main() {
       expect(
         fixtures.existsSync(),
         isTrue,
-        reason: 'calibration needs the real assets at ${fixtures.path}',
+        reason: 'calibration needs the Atlas assets at ${fixtures.path}',
       );
       entries = _loadEntries(fixtures);
       expect(entries.length, greaterThan(15));
+      final ids = entries.map((entry) => entry.id).toSet();
+      for (final probe in _cases.where((item) => item.expected != null)) {
+        expect(ids, contains(probe.expected));
+      }
     });
 
     test('sweep: the key-overlap gate is what buys precision', () {
@@ -118,12 +121,12 @@ void main() {
 
     test('raising the score floor cannot replace the key gate', () {
       // The core finding: without the gate, the floor that would silence
-      // 「晚饭吃什么」 (score 2.198) also silences the wanted recall for
-      // 「欧泊是干什么的」 (score 0.727). Precision and recall move together, so
+      // 「两次就能确认吗」 (score 4.228) also silences the wanted recall for
+      // 「你父亲怎么了」 (score 1.996). Precision and recall move together, so
       // no floor value is acceptable.
       final junkAtLowFloor = _recall(
         entries: entries,
-        probe: '晚饭吃什么',
+        probe: '两次就能确认吗',
         minScore: 0.3,
         maxCandidates: 3,
         requireKeyOverlap: false,
@@ -132,15 +135,26 @@ void main() {
 
       final wantedAtHighFloor = _recall(
         entries: entries,
-        probe: '欧泊是干什么的',
+        probe: '你父亲怎么了',
         minScore: 2.2,
         maxCandidates: 3,
         requireKeyOverlap: false,
       );
       expect(
         wantedAtHighFloor,
-        isNot(contains('klbq-factions:0')),
-        reason: 'the floor that stops the junk also stops a wanted recall',
+        isNot(contains('atlas-weather:3')),
+        reason: 'the higher floor already loses a wanted recall',
+      );
+      expect(
+        _recall(
+          entries: entries,
+          probe: '两次就能确认吗',
+          minScore: 2.2,
+          maxCandidates: 3,
+          requireKeyOverlap: false,
+        ),
+        isNotEmpty,
+        reason: 'body-only noise still passes after the wanted recall is lost',
       );
     });
 
@@ -187,11 +201,11 @@ void main() {
     });
 
     test('an entry already matched by keyword is not reported as recall', () {
-      // 「弦化」 is a literal key hit, so the entry must arrive as `keyword` and
+      // 「折光」 is a literal key hit, so the entry must arrive as `keyword` and
       // must not appear twice. Recall runs after keyword matching and shares the
       // processed-id set precisely so this cannot happen.
       final matches = const WorldInfoMatcher().findMatchingEntriesWithMetadata(
-        context: const WorldInfoMatchContext(history: '弦化到底是什么原理'),
+        context: const WorldInfoMatchContext(history: '折光到底是什么原理'),
         entries: entries,
         characterId: 'card-a',
         characterTags: const <String>[],
@@ -199,11 +213,11 @@ void main() {
         recall: WorldInfoRecallOptions.standard,
       );
       final target = matches
-          .where((match) => match.entry.id == 'klbq-worldview-core:1')
+          .where((match) => match.entry.id == 'atlas-observatory:1')
           .toList();
       expect(target, hasLength(1));
       expect(target.single.activationReason, WorldInfoActivationReason.keyword);
-      expect(target.single.matchedKey, '弦化');
+      expect(target.single.matchedKey, '折光');
       expect(target.single.score, isNull);
     });
 
