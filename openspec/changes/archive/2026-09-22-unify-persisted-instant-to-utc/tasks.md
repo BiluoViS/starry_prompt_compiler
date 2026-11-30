@@ -33,7 +33,7 @@
 
 - [~] 5.1 `dart analyze` and `dart test` in this package
 - [~] 5.2 `dart format --set-exit-if-changed .` — CI does not check sibling-package formatting, so this must be run locally
-- [~] 5.3 `flutter analyze` and `flutter test` in `Starry-Flutter-Frontend`. A green package does not mean the host compiles
+- [~] 5.3 `flutter analyze` and `flutter test` in `starry`. A green package does not mean the host compiles
 - [~] 5.4 Check whether any consumer parses the bare-local form specifically, and record the result either way
 - [~] 5.5 Coordinate with the `starry_domain_entities` change: both packages should land on the same basis, and neither should extract a cross-package helper before both are unified
 

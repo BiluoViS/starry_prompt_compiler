@@ -34,9 +34,9 @@ it, but no code branches on it — the payload claims v2 while the semantics are
 
 ## Impact
 
-- `Starry-Prompt-Compiler`: `lib/src/models/` (block model, profile, session context),
+- `starry_prompt_compiler`: `lib/src/models/` (block model, profile, session context),
   `lib/src/codec/` (new), `lib/src/planner/prompt_execution_planner.dart`.
-- `Starry-Flutter-Frontend`: call sites that construct or read blocks — the prompt-lab payload
+- `starry`: call sites that construct or read blocks — the prompt-lab payload
   codec and authoring store, the prompt-context resolver, and the fixture deserializer that
   drives the goldens. The frontend is a path dependency of the package, so it must keep
   compiling for the goldens to be runnable at all.

@@ -1,10 +1,10 @@
 ## Context
 
-The V2 protocol is fully specified in `Starry-Flutter-Frontend/docs/prompt_compiler/`
+The V2 protocol is fully specified in `../starry/docs/prompt_compiler/`
 (`schema/prompt_block_v2.schema.json`, `prompt_block_v2_schema.md`, `compat_matrix_v1_v2.md`)
 and implemented nowhere. Measured in this workspace: zero occurrences of `PromptBlockV2`,
 `promptBlockV2`, `blockV2`, `toV2` or `fromV1` across the three candidate `lib` trees; 147
-lines in `Starry-Prompt-Compiler/lib` mention `PromptBlock`.
+lines in `lib` mention `PromptBlock`.
 
 Three facts from reconnaissance shape the plan, and two of them contradict the documents:
 
@@ -16,7 +16,7 @@ Three facts from reconnaissance shape the plan, and two of them contradict the d
   names as ground truth (`lib/features/prompt_lab/data/models/prompt_manager.dart`) is a 531-byte
   re-export shim. The classes are in `lib/src/models/prompt_manager.dart` here.
 - **The goldens can only be run from the frontend.** The fixtures, the deserializer, the
-  canonical serializer and the golden runner all live in `Starry-Flutter-Frontend/test/`, and
+  canonical serializer and the golden runner all live in `../starry/test/`, and
   they drive this package through a path dependency. So "byte-identical" is a `flutter test`
   result, and this package's own `dart test` cannot establish it.
 
