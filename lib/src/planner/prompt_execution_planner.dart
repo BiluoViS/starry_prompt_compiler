@@ -14,6 +14,30 @@ import '../models/prompt_block.dart';
 import '../models/prompt_manager.dart';
 import '../models/character_entities.dart';
 import '../models/domain_prompt_inputs.dart';
+import '../models/lore_access.dart';
+import '../codec/prompt_plan_wire.dart';
+
+const characterCardProjectionPrefixes = {
+  'description': 'Description:\n',
+  'personality': 'Personality:\n',
+  'scenario': 'Scenario:\n',
+  'examples': 'Example dialogue:\n',
+};
+
+/// Match aliases at the field boundary, independent of file-edge whitespace.
+/// The native unit still emits its original formatting.
+PromptUnitIdentity characterCardProjectionIdentity(
+  String characterId,
+  String field,
+  String body,
+) => PromptUnitIdentity(
+  assetId: characterId,
+  revision: promptDigest(
+    '${characterCardProjectionPrefixes[field]!}${body.trim()}',
+  ),
+  unitId: 'card:$field',
+  scope: 'character-card-field',
+);
 
 class PromptExecutionPlanner {
   const PromptExecutionPlanner();
@@ -155,6 +179,7 @@ class PromptExecutionPlanner {
                     block.name),
           enabled: block.enabled,
           contentTemplate: _resolveBlockTemplate(block, character),
+          unitProjections: _cardFieldIdentity(block, character),
           role: block.role ?? 'system',
           insertionMode: insertionMode,
           sourceOrder: sourceOrder,
@@ -1078,20 +1103,16 @@ class PromptExecutionPlanner {
         character.systemPrompt.isNotEmpty
             ? character.systemPrompt
             : PromptSection.getDefaultContent(PromptSectionType.systemPrompt),
-      'characterDescription' =>
-        character.description.isEmpty
-            ? ''
-            : 'Description:\n${character.description}',
-      'characterPersonality' =>
-        character.personality.isEmpty
-            ? ''
-            : 'Personality:\n${character.personality}',
-      'characterScenario' =>
-        character.scenario.isEmpty ? '' : 'Scenario:\n${character.scenario}',
-      'exampleMessages' =>
-        character.exampleMessages.isEmpty
-            ? ''
-            : 'Example dialogue:\n${character.exampleMessages}',
+      'characterDescription' => _cardField(
+        'description',
+        character.description,
+      ),
+      'characterPersonality' => _cardField(
+        'personality',
+        character.personality,
+      ),
+      'characterScenario' => _cardField('scenario', character.scenario),
+      'exampleMessages' => _cardField('examples', character.exampleMessages),
       'postHistoryInstructions' =>
         character.postHistoryInstructions.isNotEmpty
             ? character.postHistoryInstructions
@@ -1101,6 +1122,28 @@ class PromptExecutionPlanner {
       'nsfw' => PromptSection.getDefaultContent(PromptSectionType.nsfw),
       _ => '',
     };
+  }
+
+  String _cardField(String field, String body) =>
+      body.isEmpty ? '' : '${characterCardProjectionPrefixes[field]!}$body';
+
+  List<PromptUnitIdentity> _cardFieldIdentity(
+    PromptBlock block,
+    Character? character,
+  ) {
+    if (character == null || !_characterBlockContent(block, character)) {
+      return const [];
+    }
+    final projection = switch (block.kindName) {
+      'characterDescription' => ('description', character.description),
+      'characterPersonality' => ('personality', character.personality),
+      'characterScenario' => ('scenario', character.scenario),
+      'exampleMessages' => ('examples', character.exampleMessages),
+      _ => null,
+    };
+    if (projection == null) return const [];
+    final (field, body) = projection;
+    return [characterCardProjectionIdentity(character.id, field, body)];
   }
 
   bool _characterBlockContent(PromptBlock block, Character? character) {

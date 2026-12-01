@@ -8,6 +8,8 @@ A pure Dart library that compiles character settings, worldbook entries, and con
 
 Worldbook matching checks host-verified conditions, reached stages and speaker scope before recall. Exact projection identities support deduplication; `budget_priority` retains higher values first within a budget tier, independently of insertion order. Matching and admission expose structured traces.
 
+Hosts can use `prepareCandidates` expansion observations with `freezeCardProjections` to reuse native card field results and expand other Skill sections in the same frozen environment, without replaying macros during admission.
+
 ## Quick start
 
 Clone this repository with Dart 3.9.2 or later and run either example:

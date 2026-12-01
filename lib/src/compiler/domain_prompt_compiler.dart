@@ -5,6 +5,7 @@ import '../models/conversation_turns_models.dart';
 import '../models/regex_script.dart';
 import '../worldinfo/world_info_budget_admission.dart';
 import 'prompt_content_transformer.dart';
+import '../models/lore_access.dart';
 
 enum PromptContentPolicy { expandedDomainText, literalInjectionText }
 
@@ -24,6 +25,7 @@ class DomainPromptCompiler {
     required String historyTransformDigest,
     List<PromptCompilationTrace> matchTrace = const [],
     PromptContentPolicy contentPolicy = PromptContentPolicy.expandedDomainText,
+    void Function(ResolvedExecutionUnit unit, String text)? onUnitExpanded,
   }) {
     final units = <String, CompiledPromptUnit>{};
     final sourceUnits = <String, ResolvedExecutionUnit>{};
@@ -79,6 +81,7 @@ class DomainPromptCompiler {
                     : null,
                 depth: unit.depth,
               );
+        onUnitExpanded?.call(unit, text);
         // A regex or macro may intentionally remove a complete contribution.
         if (text.isEmpty) return;
         final semantic =
@@ -186,6 +189,22 @@ class DomainPromptCompiler {
       historyTransformDigest: historyTransformDigest,
       trace: trace,
     );
+  }
+
+  /// Reuses native field evaluation, including an intentionally empty result.
+  /// Other aliases evaluate once after domain units in request insertion order.
+  Map<PromptUnitIdentity, String> freezeCardProjections({
+    required Map<PromptUnitIdentity, String> templates,
+    required Map<PromptUnitIdentity, String> nativeExpansions,
+    required PromptContentTransformer transformer,
+  }) {
+    final frozen = <PromptUnitIdentity, String>{};
+    for (final entry in templates.entries) {
+      frozen[entry.key] = nativeExpansions.containsKey(entry.key)
+          ? nativeExpansions[entry.key]!
+          : transformer.expand(entry.value.trim());
+    }
+    return Map.unmodifiable(frozen);
   }
 
   CompiledPromptPlan admitCandidates(
