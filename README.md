@@ -6,6 +6,8 @@
 
 A pure Dart library that compiles character settings, worldbook entries, and conversation context into prompts. It expands macros, matches worldbook entries, and selects prompt content within a budget.
 
+Worldbook matching checks host-verified conditions, reached stages and speaker scope before recall. Exact projection identities support deduplication; `budget_priority` retains higher values first within a budget tier, independently of insertion order. Matching and admission expose structured traces.
+
 ## Quick start
 
 Clone this repository with Dart 3.9.2 or later and run either example:

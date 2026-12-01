@@ -1,6 +1,8 @@
 // inside this package. All class / enum / field / literal names remain
 // byte-identical to the source.
 
+import 'lore_access.dart';
+
 class WorldInfoBudgetPlan {
   const WorldInfoBudgetPlan({
     this.enabled = false,
@@ -82,6 +84,8 @@ class ResolvedExecutionUnit {
     this.anchorId,
     this.depth,
     this.injectionOrder = 0,
+    this.budgetPriority = 0,
+    this.unitProjections = const [],
     this.generationTriggers = const <String>[],
     this.locked = false,
     this.forbidOverride = false,
@@ -106,6 +110,8 @@ class ResolvedExecutionUnit {
   final String? anchorId;
   final int? depth;
   final int injectionOrder;
+  final int budgetPriority;
+  final List<PromptUnitIdentity> unitProjections;
   final List<String> generationTriggers;
   final bool locked;
   final bool forbidOverride;
@@ -130,6 +136,8 @@ class ResolvedExecutionUnit {
     String? anchorId,
     int? depth,
     int? injectionOrder,
+    int? budgetPriority,
+    List<PromptUnitIdentity>? unitProjections,
     List<String>? generationTriggers,
     bool? locked,
     bool? forbidOverride,
@@ -154,6 +162,8 @@ class ResolvedExecutionUnit {
       anchorId: anchorId ?? this.anchorId,
       depth: depth ?? this.depth,
       injectionOrder: injectionOrder ?? this.injectionOrder,
+      budgetPriority: budgetPriority ?? this.budgetPriority,
+      unitProjections: unitProjections ?? this.unitProjections,
       generationTriggers: generationTriggers ?? this.generationTriggers,
       locked: locked ?? this.locked,
       forbidOverride: forbidOverride ?? this.forbidOverride,

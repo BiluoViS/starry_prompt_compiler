@@ -108,6 +108,8 @@ class DomainPromptCompiler {
               : null,
           ignoreWorldbookBudget: unit.ignoreBudget,
           injectionOrder: unit.injectionOrder,
+          budgetPriority: unit.budgetPriority,
+          unitProjections: unit.unitProjections,
           sourceOrder: unit.sourceOrder,
         );
         if (!literal &&
@@ -217,5 +219,10 @@ class DomainPromptCompiler {
       a.semanticKind == b.semanticKind &&
       a.ignoreBudget == b.ignoreBudget &&
       a.sourceOrder == b.sourceOrder &&
-      a.injectionOrder == b.injectionOrder;
+      a.injectionOrder == b.injectionOrder &&
+      a.budgetPriority == b.budgetPriority &&
+      a.unitProjections.length == b.unitProjections.length &&
+      a.unitProjections.indexed.every(
+        (item) => item.$2 == b.unitProjections[item.$1],
+      );
 }

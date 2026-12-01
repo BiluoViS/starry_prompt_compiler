@@ -1,6 +1,6 @@
 {
   "candidates": {
-    "schema_digest": "caf3d551c976084c",
+    "schema_digest": "fee59e958adbd408",
     "compiler_contract": "domain_prompt_v1",
     "compilation_id": "operation-fixture",
     "source_snapshots": [
@@ -30,7 +30,7 @@
     "history_transform_digest": "history-transform-fixture",
     "trace": []
   },
-  "candidate_digest": "d6a28297c18b33dc",
+  "candidate_digest": "7d00de61e118a928",
   "budget_snapshot": {
     "context_window": 1000,
     "reserved_output": 100,
@@ -42,8 +42,8 @@
     "provenance": {"source": "profile", "model_config_revision": "fixture"}
   },
   "admission": {
-    "schema_digest": "caf3d551c976084c",
-    "candidate_digest": "d6a28297c18b33dc",
+    "schema_digest": "fee59e958adbd408",
+    "candidate_digest": "7d00de61e118a928",
     "budget_snapshot_digest": "b0c7f1a7b921653b",
     "layout_history_digest": "layout-fixture",
     "input_limit": 850,
@@ -55,6 +55,6 @@
     "protected_history_cost": 40,
     "requires_compaction": false,
     "trace": [],
-    "costs_digest": "8fc34bc65b56a514"
+    "costs_digest": "c5b51d7971c934fc"
   }
 }

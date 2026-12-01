@@ -1,4 +1,4 @@
-﻿// Package-internal model: character + depth prompt + authorship entities.
+// Package-internal model: character + depth prompt + authorship entities.
 //
 // Provenance: verbatim copy of
 //   lib/features/starry/domain/models/character_entities.dart
@@ -7,6 +7,7 @@
 // conversion was extracted to one helper. Class / enum / field names remain
 // byte-identical to the Starry source.
 import 'instant_storage.dart';
+import 'lore_access.dart';
 
 class CharacterDepthPrompt {
   const CharacterDepthPrompt({
@@ -73,6 +74,8 @@ class Character {
     this.characterVersion = '1.0',
     this.syncState = 'synced',
     this.localUpdatedAt,
+    this.groupOnlyGreetings = const [],
+    this.loreConditions = const {},
   });
 
   final String id;
@@ -84,6 +87,7 @@ class Character {
   final String scenario;
   final String firstMessage;
   final List<String> alternateGreetings;
+  final List<String> groupOnlyGreetings;
   final String exampleMessages;
   final String systemPrompt;
   final String postHistoryInstructions;
@@ -99,6 +103,7 @@ class Character {
 
   /// Card body version string (v3 `character_version`).
   final String characterVersion;
+  final Map<String, LoreConditionDefinition> loreConditions;
   final List<String> tags;
   final bool isSystem;
   final String visibilityScope;
@@ -117,6 +122,7 @@ class Character {
     String? scenario,
     String? firstMessage,
     List<String>? alternateGreetings,
+    List<String>? groupOnlyGreetings,
     String? exampleMessages,
     String? systemPrompt,
     String? postHistoryInstructions,
@@ -124,6 +130,7 @@ class Character {
     double? talkativeness,
     String? creatorNotes,
     String? characterVersion,
+    Map<String, LoreConditionDefinition>? loreConditions,
     List<String>? tags,
     bool? isSystem,
     String? visibilityScope,
@@ -142,6 +149,7 @@ class Character {
       scenario: scenario ?? this.scenario,
       firstMessage: firstMessage ?? this.firstMessage,
       alternateGreetings: alternateGreetings ?? this.alternateGreetings,
+      groupOnlyGreetings: groupOnlyGreetings ?? this.groupOnlyGreetings,
       exampleMessages: exampleMessages ?? this.exampleMessages,
       systemPrompt: systemPrompt ?? this.systemPrompt,
       postHistoryInstructions:
@@ -150,6 +158,7 @@ class Character {
       talkativeness: talkativeness ?? this.talkativeness,
       creatorNotes: creatorNotes ?? this.creatorNotes,
       characterVersion: characterVersion ?? this.characterVersion,
+      loreConditions: loreConditions ?? this.loreConditions,
       tags: tags ?? this.tags,
       isSystem: isSystem ?? this.isSystem,
       visibilityScope: visibilityScope ?? this.visibilityScope,
@@ -171,6 +180,7 @@ class Character {
       'scenario': scenario,
       'first_message': firstMessage,
       'alternate_greetings': alternateGreetings,
+      'group_only_greetings': groupOnlyGreetings,
       'example_messages': exampleMessages,
       'system_prompt': systemPrompt,
       'post_history_instructions': postHistoryInstructions,
@@ -178,6 +188,10 @@ class Character {
       'talkativeness': talkativeness,
       'creator_notes': creatorNotes,
       'character_version': characterVersion,
+      if (loreConditions.isNotEmpty)
+        'lore_conditions': loreConditions.map(
+          (id, value) => MapEntry(id, value.toJson()),
+        ),
       'tags': tags,
       'is_system': isSystem,
       'visibility_scope': visibilityScope,

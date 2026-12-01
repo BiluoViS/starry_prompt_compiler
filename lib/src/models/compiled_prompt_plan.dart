@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../codec/prompt_plan_wire.dart';
 import 'conversation_turns_models.dart';
+import 'lore_access.dart';
 import 'prompt_execution_models.dart';
 
 const promptCompilerContract = 'domain_prompt_v1';
@@ -24,7 +25,8 @@ final String promptPlanSchemaDigest = promptDigest({
     'input':
         'canonical_input_digest:id,scan_history_digest:id,variables_digest:id,environment_digest:id',
     'unit':
-        'unit_id:id,source_kind:enum,source_resource_id:id,source_snapshot_key:id,semantic_kind:enum,role:enum,expanded_text:text,retention:enum,budget_tier:enum,worldbook_id?:id,ignore_worldbook_budget:bool,injection_order:order,source_order:order',
+        'unit_id:id,source_kind:enum,source_resource_id:id,source_snapshot_key:id,semantic_kind:enum,role:enum,expanded_text:text,retention:enum,budget_tier:enum,worldbook_id?:id,ignore_worldbook_budget:bool,injection_order:order,budget_priority?:order,unit_projections?:projection[],source_order:order',
+    'projection': 'asset_id:id,revision:id,unit_id:id,scope:id',
     'emission':
         'emission_id:id,unit_id:id,placement:enum,sequence:uint,depth?:uint,outlet_name?:id',
     'trace':
@@ -182,6 +184,8 @@ class CompiledPromptUnit {
     this.worldbookId,
     this.ignoreWorldbookBudget = false,
     this.injectionOrder = 0,
+    this.budgetPriority = 0,
+    this.unitProjections = const [],
     this.sourceOrder = 0,
   });
 
@@ -197,6 +201,8 @@ class CompiledPromptUnit {
   final String? worldbookId;
   final bool ignoreWorldbookBudget;
   final int injectionOrder;
+  final int budgetPriority;
+  final List<PromptUnitIdentity> unitProjections;
   final int sourceOrder;
 
   Map<String, dynamic> toJson() => {
@@ -212,6 +218,9 @@ class CompiledPromptUnit {
     if (worldbookId != null) 'worldbook_id': worldbookId,
     'ignore_worldbook_budget': ignoreWorldbookBudget,
     'injection_order': injectionOrder,
+    if (budgetPriority != 0) 'budget_priority': budgetPriority,
+    if (unitProjections.isNotEmpty)
+      'unit_projections': unitProjections.map((item) => item.toJson()).toList(),
     'source_order': sourceOrder,
   };
 
@@ -229,6 +238,8 @@ class CompiledPromptUnit {
       'worldbook_id',
       'ignore_worldbook_budget',
       'injection_order',
+      'budget_priority',
+      'unit_projections',
       'source_order',
     });
     return CompiledPromptUnit(
@@ -249,6 +260,10 @@ class CompiledPromptUnit {
           : null,
       ignoreWorldbookBudget: promptBool(json, 'ignore_worldbook_budget'),
       injectionOrder: promptInt(json, 'injection_order', min: -2147483648),
+      budgetPriority: json.containsKey('budget_priority')
+          ? promptInt(json, 'budget_priority', min: -2147483648)
+          : 0,
+      unitProjections: parseUnitIdentities(json['unit_projections']),
       sourceOrder: promptInt(json, 'source_order', min: -2147483648),
     );
   }

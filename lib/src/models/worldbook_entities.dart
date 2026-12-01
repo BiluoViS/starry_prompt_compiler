@@ -7,6 +7,8 @@
 // SUT=package. The single import below is package-internal, added when the
 // persisted-instant conversion was extracted to one helper.
 import 'instant_storage.dart';
+import 'lore_access.dart';
+import '../codec/prompt_plan_wire.dart';
 
 class Worldbook {
   const Worldbook({
@@ -156,6 +158,9 @@ class WorldbookEntry {
     required this.characterFilter,
     required this.entryScanDepth,
     required this.insertionOrder,
+    this.budgetPriority = 0,
+    this.eligibility,
+    this.unitProjections = const [],
     required this.vectorizedValue,
     required this.displayIndex,
     required this.isFavorite,
@@ -201,6 +206,9 @@ class WorldbookEntry {
   final Map<String, dynamic> characterFilter;
   final int? entryScanDepth;
   final int insertionOrder;
+  final int budgetPriority;
+  final LoreEligibility? eligibility;
+  final List<PromptUnitIdentity> unitProjections;
   final String? vectorizedValue;
   final int displayIndex;
   final bool isFavorite;
@@ -247,10 +255,51 @@ class WorldbookEntry {
       'character_filter': characterFilter,
       'scan_depth': entryScanDepth,
       'insertion_order': insertionOrder,
+      if (budgetPriority != 0) 'budget_priority': budgetPriority,
+      if (eligibility != null) 'eligibility': eligibility!.toJson(),
+      if (unitProjections.isNotEmpty)
+        'unit_projections': unitProjections
+            .map((item) => item.toJson())
+            .toList(),
       'vectorized': vectorizedValue,
       'display_index': displayIndex,
       'is_favorite': isFavorite,
       'extensions': extensions,
     };
   }
+}
+
+/// Snapshot equality across package import and storage ID remapping.
+/// This is a stale-content check, not an authorization signature.
+String worldbookContentDigest(Worldbook book) {
+  final entries =
+      book.entries.map((entry) {
+          final extensions = {...entry.extensions};
+          final extra = extensions.remove('st_extra');
+          final output = extensions['outputPolicy'];
+          final rawOutlet =
+              (output is Map ? output['outlet'] : null) ??
+              (extra is Map ? extra['outlet_name'] : null) ??
+              extensions['outletName'];
+          final normalizedOutlet = (rawOutlet ?? '').toString().trim();
+          final outlet = normalizedOutlet.isEmpty ? null : normalizedOutlet;
+          return <String, dynamic>{
+              ...entry.toJson(),
+              'extensions': extensions,
+              'outlet_name': outlet,
+            }
+            ..remove('id')
+            ..remove('worldbook_id');
+        }).toList()
+        ..sort((a, b) => (a['uid'] as String).compareTo(b['uid'] as String));
+  return promptDigest({
+    'name': book.name,
+    'description': book.description,
+    'scan_depth': book.scanDepth,
+    'token_budget': book.tokenBudget,
+    'recursive_scanning': book.recursiveScanning,
+    'max_recursion_depth': book.maxRecursionDepth,
+    'allow_entry_cascade': book.allowEntryCascade,
+    'entries': entries,
+  });
 }

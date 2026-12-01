@@ -70,6 +70,11 @@ class PromptAdmissionBudget {
     'protected_history_cost': protectedHistoryCost,
     'worldbook_available_tokens': worldbookAvailableTokens,
     'requires_compaction': requiresCompaction,
+    if (trace.any((item) => item.stage == 'skill_projection'))
+      'skill_projections': [
+        for (final item in trace)
+          if (item.stage == 'skill_projection') item.toJson(),
+      ],
   });
 
   Map<String, dynamic> toJson() => {

@@ -305,6 +305,8 @@ class PromptExecutionPlanner {
               ? entry.depth
               : null,
           injectionOrder: entry.insertionOrder,
+          budgetPriority: entry.budgetPriority,
+          unitProjections: entry.unitProjections,
           generationTriggers: flat
               ? const []
               : entry.runtimePolicy.activation.generationTriggers,

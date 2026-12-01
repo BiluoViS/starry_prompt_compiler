@@ -13,6 +13,7 @@
 
 import 'worldbook_entities.dart' as starry_worldbook;
 import 'compiled_prompt_plan.dart';
+import 'lore_access.dart';
 
 enum WorldInfoPosition {
   before,
@@ -293,6 +294,9 @@ class WorldInfoEntry {
     required this.constant,
     required this.selective,
     required this.insertionOrder,
+    this.budgetPriority = 0,
+    this.eligibility,
+    this.unitProjections = const [],
     required this.caseSensitive,
     required this.matchWholeWords,
     required this.useGroupScoring,
@@ -353,6 +357,9 @@ class WorldInfoEntry {
       selective: entry.selective,
       selectiveLogic: entry.selectiveLogic,
       insertionOrder: entry.insertionOrder,
+      budgetPriority: entry.budgetPriority,
+      eligibility: entry.eligibility,
+      unitProjections: entry.unitProjections,
       caseSensitive: entry.caseSensitive,
       matchWholeWords: entry.matchWholeWords,
       useGroupScoring: entry.useGroupScoring,
@@ -395,6 +402,9 @@ class WorldInfoEntry {
   /// Multi-key activation logic: 0=AND_ANY, 1=NOT_ALL, 2=NOT_ANY, 3=AND_ALL.
   final int selectiveLogic;
   final int insertionOrder;
+  final int budgetPriority;
+  final LoreEligibility? eligibility;
+  final List<PromptUnitIdentity> unitProjections;
   final bool caseSensitive;
   final bool matchWholeWords;
   final bool useGroupScoring;

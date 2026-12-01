@@ -19,6 +19,8 @@
 // characterization goldens stay valid under SUT=package.
 
 import 'dart:collection';
+import '../models/lore_access.dart';
+import '../models/compiled_prompt_plan.dart';
 
 import '../models/world_info.dart';
 import '../models/worldbook_entities.dart';
@@ -205,7 +207,39 @@ class WorldInfoMatcher {
     Map<String, Worldbook> worldbooks = const <String, Worldbook>{},
     String? generationTrigger,
     WorldInfoRecallOptions recall = WorldInfoRecallOptions.standard,
+    LoreAccessContext access = const LoreAccessContext(),
+    Set<PromptUnitIdentity> injectedUnits = const {},
+    List<PromptCompilationTrace>? trace,
   }) {
+    entries = entries
+        .where((entry) {
+          final reason = entry.eligibility?.blockedReason(access, characterId);
+          if (reason != null) {
+            trace?.add(
+              PromptCompilationTrace(
+                unitId: 'wi:${entry.worldbookId}:${entry.id}',
+                stage: 'eligibility',
+                reason: reason,
+                sourceResourceId: entry.worldbookId,
+              ),
+            );
+            return false;
+          }
+          if (entry.unitProjections.isNotEmpty &&
+              entry.unitProjections.every(injectedUnits.contains)) {
+            trace?.add(
+              PromptCompilationTrace(
+                unitId: 'wi:${entry.worldbookId}:${entry.id}',
+                stage: 'deduplication',
+                reason: 'projected_units_already_injected',
+                sourceResourceId: entry.worldbookId,
+              ),
+            );
+            return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
     final allMatched = <WorldInfoMatch>[];
     final processedIds = <String>{};
     final cascade = <String>[];
@@ -362,6 +396,18 @@ class WorldInfoMatcher {
       processedIds.add(entry.id);
     }
 
+    for (final match in allMatched) {
+      final entry = match.entry;
+      trace?.add(
+        PromptCompilationTrace(
+          unitId: 'wi:${entry.worldbookId}:${entry.id}',
+          stage: 'matching',
+          reason: match.activationReason.name,
+          sourceResourceId: entry.worldbookId,
+          matchedKey: match.matchedKey,
+        ),
+      );
+    }
     allMatched.sort(
       (a, b) => a.entry.insertionOrder.compareTo(b.entry.insertionOrder),
     );

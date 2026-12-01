@@ -2,6 +2,7 @@ import '../models/prompt_budget_diagnostics.dart';
 import '../models/prompt_execution_models.dart';
 import '../models/compiled_prompt_plan.dart';
 import '../models/prompt_admission_budget.dart';
+import '../models/lore_access.dart';
 
 /// External injection allowances use allocation tiers rather than requiring
 /// a complete model context. The model host must enforce its final budget.
@@ -35,6 +36,10 @@ class WorldInfoBudgetAdmissionService {
     var policyRemaining = policyLimit;
     final bookRemaining = Map<String, int>.from(worldbookTokenBudgets);
     final selected = budget.admittedNonWorldbookUnitIds.toSet();
+    final seen = <PromptUnitIdentity>{
+      for (final unit in candidates.units)
+        if (selected.contains(unit.unitId)) ...unit.unitProjections,
+    };
     final trace = <PromptCompilationTrace>[
       ...candidates.trace,
       ...budget.trace,
@@ -46,7 +51,10 @@ class WorldInfoBudgetAdmissionService {
         );
 
     void decide(CompiledPromptUnit unit, bool retained, String reason) {
-      if (retained) selected.add(unit.unitId);
+      if (retained) {
+        selected.add(unit.unitId);
+        seen.addAll(unit.unitProjections);
+      }
       trace.add(
         PromptCompilationTrace(
           unitId: unit.unitId,
@@ -57,6 +65,22 @@ class WorldInfoBudgetAdmissionService {
       );
     }
 
+    bool alreadyAdmitted(CompiledPromptUnit unit) {
+      if (unit.unitProjections.isEmpty ||
+          !unit.unitProjections.every(seen.contains)) {
+        return false;
+      }
+      trace.add(
+        PromptCompilationTrace(
+          unitId: unit.unitId,
+          stage: 'deduplication',
+          reason: 'projected_units_already_injected',
+          sourceResourceId: unit.sourceResourceId,
+        ),
+      );
+      return true;
+    }
+
     // Required and ignoreBudget content is globally charged before optional
     // lore. ignoreBudget bypasses only the book/policy sublimit.
     for (final unit in worldbookUnits.where(
@@ -64,6 +88,7 @@ class WorldInfoBudgetAdmissionService {
           (enforceRequired && u.retention == PromptRetention.required) ||
           u.ignoreWorldbookBudget,
     )) {
+      if (alreadyAdmitted(unit)) continue;
       final cost = costs[unit.unitId]!;
       final bookLimit = bookRemaining[unit.worldbookId];
       if (cost > globalRemaining ||
@@ -102,6 +127,7 @@ class WorldInfoBudgetAdmissionService {
           (!enforceRequired || u.retention != PromptRetention.required) &&
           !u.ignoreWorldbookBudget,
     )) {
+      if (alreadyAdmitted(unit)) continue;
       final cost = costs[unit.unitId]!;
       final bookLimit = bookRemaining[unit.worldbookId];
       final retained =
@@ -158,10 +184,8 @@ class WorldInfoBudgetAdmissionService {
       a.budgetTier,
     ).compareTo(_tierPrecedence(b.budgetTier));
     if (tier != 0) return tier;
-    final order = a.injectionOrder.compareTo(b.injectionOrder);
-    if (order != 0) return order;
-    final source = a.sourceOrder.compareTo(b.sourceOrder);
-    return source != 0 ? source : a.unitId.compareTo(b.unitId);
+    final priority = b.budgetPriority.compareTo(a.budgetPriority);
+    return priority != 0 ? priority : a.unitId.compareTo(b.unitId);
   }
 
   int _boolDescending(bool value) => value ? 0 : 1;
