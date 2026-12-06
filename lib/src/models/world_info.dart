@@ -508,9 +508,8 @@ class WorldInfoEntry {
   }
 
   bool shouldTriggerByProbability() {
-    if (!useProbability || probability <= 0 || probability >= 100) {
-      return true;
-    }
+    if (!useProbability || probability >= 100) return true;
+    if (probability <= 0) return false;
     return (DateTime.now().millisecondsSinceEpoch % 100) < probability;
   }
 }

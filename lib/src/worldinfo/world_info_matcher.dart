@@ -213,6 +213,8 @@ class WorldInfoMatcher {
   }) {
     entries = entries
         .where((entry) {
+          // A zero chance cannot enter any route, including constant fallback.
+          if (entry.useProbability && entry.probability <= 0) return false;
           final reason = entry.eligibility?.blockedReason(access, characterId);
           if (reason != null) {
             trace?.add(
