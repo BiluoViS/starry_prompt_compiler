@@ -574,11 +574,21 @@ void main() {
         );
       });
 
+      test('an enabled zero probability also blocks lexical recall', () {
+        final entries = [
+          for (final enabled in [true, false])
+            entry(
+              id: enabled ? 'zero' : 'bypass',
+              keys: ['米雪儿的父亲'],
+              content: '父亲',
+              useProbability: enabled,
+              probability: 0,
+            ),
+        ];
+        expect(semanticIds(match(entries, probe: '你父亲怎么了')), ['bypass']);
+      });
+
       test('a generation trigger the entry does not support blocks recall', () {
-        // Chosen over `probability` for determinism: `shouldTriggerByProbability`
-        // treats 0 and >=100 as "no limit" and consults the wall clock in between,
-        // so it cannot be asserted reliably. The gate itself is exercised in
-        // `_recallMatches` alongside this one.
         final entries = <WorldInfoEntry>[
           entry(
             id: 'e',

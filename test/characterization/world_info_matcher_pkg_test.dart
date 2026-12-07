@@ -13,6 +13,8 @@ WorldInfoEntry _pkgEntry({
   String content = 'content',
   bool enabled = true,
   bool constant = false,
+  int probability = 100,
+  bool useProbability = false,
   bool selective = false,
   int insertionOrder = 0,
   bool caseSensitive = false,
@@ -39,8 +41,8 @@ WorldInfoEntry _pkgEntry({
     caseSensitive: caseSensitive,
     matchWholeWords: matchWholeWords,
     useGroupScoring: false,
-    probability: 100,
-    useProbability: false,
+    probability: probability,
+    useProbability: useProbability,
     position: position,
     depth: 0,
     group: null,
@@ -84,6 +86,38 @@ void main() {
       generationTrigger: generationTrigger,
     );
   }
+
+  test('probability boundaries apply to keyword and constant activation', () {
+    final entries = [
+      _pkgEntry(
+        id: 'zero-key',
+        keys: ['dragon'],
+        probability: 0,
+        useProbability: true,
+      ),
+      _pkgEntry(
+        id: 'zero-constant',
+        keys: ['elsewhere'],
+        constant: true,
+        probability: 0,
+        useProbability: true,
+      ),
+      _pkgEntry(id: 'zero-no-keys', probability: 0, useProbability: true),
+      _pkgEntry(id: 'disabled-roll', keys: ['dragon'], probability: 0),
+      _pkgEntry(id: 'full-roll', keys: ['dragon'], useProbability: true),
+    ];
+    expect(entries.map((entry) => entry.shouldTriggerByProbability()), [
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+    expect(_pkgIds(pkgMatch(entries, history: 'a dragon')).toSet(), {
+      'disabled-roll',
+      'full-roll',
+    });
+  });
 
   group(
     'SUT=package | WorldInfoMatcher keyword matching (behavior baseline)',
