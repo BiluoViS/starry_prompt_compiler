@@ -4,6 +4,7 @@
 build/
 pubspec.lock
 pubspec_overrides.yaml
+/target/
 
 # IDE
 .idea/

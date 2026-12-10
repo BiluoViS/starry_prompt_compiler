@@ -4,27 +4,31 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-A pure Dart library that compiles character settings, worldbook entries, and conversation context into prompts. It expands macros, matches worldbook entries, and selects prompt content within a budget.
+A pure Rust prompt compiler for Starry's native assistant, character, preview and Forge paths. The `rust` branch defines the `starry-prompt-compiler` Cargo package at the repository root.
 
-Worldbook matching checks host-verified conditions, reached stages and speaker scope before recall. Exact projection identities support deduplication; `budget_priority` retains higher values first within a budget tier, independently of insertion order. Matching and admission expose structured traces.
+The compiler expands templates, matches knowledge, applies regex rules and records frozen content, source identities, equivalences and placement constraints. The caller supplies authorized assets, the current branch's history and an explicit clock, variable and random environment. Compilation does not access storage, the network, the system clock or a model.
 
-Hosts can use `prepareCandidates` expansion observations with `freezeCardProjections` to reuse native card field results and expand other Skill sections in the same frozen environment, without replaying macros during admission.
+The execution runtime owns model capacity, attachment and tool costs, history layout, budget selection and provider requests. It consumes the original frozen result for tool continuations and after compaction; it does not expand the source again. Retention priority and output order are separate.
 
 ## Quick start
 
-Clone this repository with Dart 3.9.2 or later and run either example:
+Use Rust 1.88 or later:
 
 ```sh
-dart pub get
-dart run example/standalone.dart
-dart run example/character.dart
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo fmt --check
 ```
 
-The [standalone example](example/standalone.dart) assembles messages for a general assistant. The [character example](example/character.dart) adds a character description and a user persona.
+The [public API](src/lib.rs) exposes `compile(&CompileInput) -> Result<Frozen, Error>`, local opening expansion, knowledge matching and regex preview. [Compilation tests](tests/compile.rs) provide complete inputs for assistants, characters, Persona and named knowledge outlets.
 
-Use [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) if your application assembles its own messages, or [`starry_prompt_standalone.dart`](lib/starry_prompt_standalone.dart) for message assembly and history budgeting.
+Production consumers must pin a reviewed Git revision and its source digest. For an offline build, provide the locked dependencies and Cargo source replacement configuration, then run with `--locked --offline`. `BUILD_ID` identifies the compiler source actually linked into a binary; the consumer also records its dependency lock and binary digest.
 
-Downstream Starry packages pin this repository by Git commit. Publish dependency updates in order: compiler → entities → codec → service. Update each downstream Git ref after its dependency is published, then update the plugin's `core-source.json`.
+## Dart consumers
+
+The existing [Dart domain API](lib/starry_prompt_compiler.dart), [standalone API](lib/starry_prompt_standalone.dart) and [examples](example/) remain for asset types and external Dart hosts. Their contracts are separate from the native execution path. The `dart` branch retains the reference behavior used to reconcile this migration. Do not switch the application's sibling Dart checkout to satisfy the Rust dependency; use the pinned Cargo source.
+
+Validate changes to these Dart interfaces with `dart analyze`, `dart test` and `dart format --set-exit-if-changed .`. Native compilation changes use the Rust checks above and affected consumer tests.
 
 ## License
 
