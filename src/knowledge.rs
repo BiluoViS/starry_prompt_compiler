@@ -15,7 +15,8 @@ const MAX_CORPUS_BYTES: usize = 16 * 1024 * 1024;
 const MAX_SCOPE_SOURCES: usize = 64;
 const MAX_SCOPE_BYTES: usize = 512 * 1024;
 const MAX_SCOPED_MEMORY: usize = 8 * 1024 * 1024;
-const MATCH_WORK: usize = 128 * 1024 * 1024;
+// 单次召回的累计工作量额度，按扫描等操作计数；不是内存额度或执行时限。
+const MATCH_WORK: usize = 512 * 1024 * 1024;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]

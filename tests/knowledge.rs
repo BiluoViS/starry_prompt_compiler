@@ -985,8 +985,21 @@ fn large_scopes_and_aggregate_scope_storage_fail_explicitly() {
 }
 
 #[test]
-fn lexical_statistic_scans_share_a_bounded_work_budget() {
+fn lexical_statistics_above_previous_work_budget_are_allowed() {
     let unique_query = (0..300)
+        .map(|index| format!("q{index}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let request = input(
+        &unique_query,
+        vec![entry("one", &["author q0"], &"x".repeat(500_000))],
+    );
+    match_knowledge(&request, || Ok(0)).expect("旧工作量额度内无法完成的合法召回应通过");
+}
+
+#[test]
+fn lexical_statistic_scans_share_a_bounded_work_budget() {
+    let unique_query = (0..1_200)
         .map(|index| format!("q{index}"))
         .collect::<Vec<_>>()
         .join(" ");
