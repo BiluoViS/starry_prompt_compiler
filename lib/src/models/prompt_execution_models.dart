@@ -1,7 +1,7 @@
 // inside this package. All class / enum / field / literal names remain
 // byte-identical to the source.
 
-import 'lore_access.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
 class WorldInfoBudgetPlan {
   const WorldInfoBudgetPlan({
@@ -177,15 +177,7 @@ class ResolvedExecutionUnit {
   }
 }
 
-class PromptDisableOverlay {
-  const PromptDisableOverlay({
-    this.disabledUnitIds = const <String>[],
-    this.disabledSourceRefs = const <String>[],
-  });
-
-  final List<String> disabledUnitIds;
-  final List<String> disabledSourceRefs;
-
+extension PromptDisableOverlayExecution on PromptDisableOverlay {
   bool matches(ResolvedExecutionUnit unit) {
     if (disabledUnitIds.contains(unit.id)) {
       return true;

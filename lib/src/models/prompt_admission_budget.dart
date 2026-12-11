@@ -1,4 +1,4 @@
-import '../codec/prompt_plan_wire.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'compiled_prompt_plan.dart';
 
 /// Host-resolved costs and limits. The compiler never derives a model window.

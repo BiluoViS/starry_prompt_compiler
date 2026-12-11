@@ -16,15 +16,19 @@ Clone this repository with Dart 3.9.2 or later and run either example:
 
 ```sh
 dart pub get
-dart run example/standalone.dart
+dart run example/domain.dart
 dart run example/character.dart
 ```
 
-The [standalone example](example/standalone.dart) assembles messages for a general assistant. The [character example](example/character.dart) adds a character description and a user persona.
+The [domain example](example/domain.dart) freezes expanded assistant candidates. The [character example](example/character.dart) adds a character description and a user persona.
 
-Use [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) if your application assembles its own messages, or [`starry_prompt_standalone.dart`](lib/starry_prompt_standalone.dart) for message assembly and history budgeting.
+Use [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) for domain planning, expansion and admission. The calling runtime owns final message assembly, model capacity and history policy.
 
-Downstream Starry packages pin this repository by Git commit. Publish dependency updates in order: compiler → entities → codec → service. Update each downstream Git ref after its dependency is published, then update the plugin's `core-source.json`.
+This Dart engine depends on `starry_domain_entities` through a sibling path.
+Consumers import public assets directly from that package; this library does
+not re-export asset models. Publish entities before compiler and codec, then
+publish the injection service. Git distribution and the plugin's
+`core-source.json` require real published references.
 
 ## License
 

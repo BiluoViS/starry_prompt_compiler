@@ -2,9 +2,9 @@ name: starry_prompt_compiler
 description: >-
   Pure Dart prompt compiler extracted from Starry.
   Host-agnostic: no Flutter, no Riverpod, no I/O, no DB.
-  Contains the three-step assembly seam
-  (buildPlan -> admitWorldInfoUnits -> buildFromExecutionPlan)
-  plus MacroService / RegexService / WorldInfoMatcher.
+  Compiles domain candidates through buildDomainPlan and prepareCandidates;
+  the host provides costs and admission budgets. Includes MacroService,
+  RegexService and WorldInfoMatcher for external injection consumers.
 version: 0.1.1-dev
 publish_to: none
 
@@ -13,6 +13,8 @@ environment:
 
 dependencies:
   intl: ^0.20.2
+  starry_domain_entities:
+    path: ../starry_domain_entities
 
 dev_dependencies:
   lints: ^5.1.1

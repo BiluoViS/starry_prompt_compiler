@@ -1,43 +1,23 @@
 import 'package:test/test.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'package:starry_prompt_compiler/starry_prompt_compiler.dart'
     show TurnMessageRole, DomainPromptPlanningInput, PromptExecutionPlan;
 import 'package:starry_prompt_compiler/starry_prompt_compiler.dart'
     show
-        AuthorNotePolicy,
-        SessionPromptContext,
         WorldInfoEntry,
         WorldInfoOutputPolicy,
         WorldInfoPosition,
         WorldInfoRuntimePolicy,
         CharacterHistoryMessage,
         ResolvedPromptContext,
-        LegacyPromptBlock,
-        LegacyPromptBlockActivationPolicy,
-        LegacyPromptBlockKind,
-        LegacyPromptBlockPlacementPolicy,
-        LegacyPromptBlockPriorityPolicy,
-        LegacyPromptBlockProtectionPolicy,
-        LegacyPromptBlockProvenance,
-        PromptManagerConfig,
-        PromptSection,
-        PromptProfileResource,
-        Character,
-        CharacterDepthPrompt,
-        promptBlocksFromLegacy,
         ExecutionDisableSource,
         ExecutionInsertionMode,
         ExecutionSourceKind,
         ExecutionTraceStage,
-        PromptDisableOverlay,
         PromptExecutionPlanner,
         ResolvedExecutionUnit;
 
-import 'package:starry_prompt_compiler/starry_prompt_compiler.dart'
-    show
-        Persona,
-        PersonaDescriptionSettings,
-        PersonaDescriptionPosition,
-        PersonaDescriptionRole;
+import '../support/default_prompt_blocks.dart';
 import 'prompt_scenario.dart';
 
 void main() {
@@ -47,61 +27,57 @@ void main() {
       () {
         final request = _buildRequest();
         final character = _buildCharacter();
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_1',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: <LegacyPromptBlock>[
+          blocks: <PromptBlock>[
             _customBlock(
               id: 'pre',
               promptProfileId: 'profile_1',
               content: 'PRE',
               sortOrder: 1,
             ),
-            const LegacyPromptBlock(
+            const PromptBlock(
               id: 'skip',
               promptProfileId: 'profile_1',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Skip',
               content: 'SKIP',
               role: 'system',
-              activationPolicy: LegacyPromptBlockActivationPolicy(
+              activation: PromptBlockActivation(
                 generationTriggers: <String>['quiet'],
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+              priority: PromptBlockPriority(sortOrder: 2),
             ),
-            const LegacyPromptBlock(
+            const PromptBlock(
               id: 'history',
               promptProfileId: 'profile_1',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 3),
+              priority: PromptBlockPriority(sortOrder: 3),
             ),
-            const LegacyPromptBlock(
+            const PromptBlock(
               id: 'post',
               promptProfileId: 'profile_1',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Post',
               content: 'POST',
               role: 'system',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 4),
+              priority: PromptBlockPriority(sortOrder: 4),
             ),
-            const LegacyPromptBlock(
+            const PromptBlock(
               id: 'depth',
               promptProfileId: 'profile_1',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Depth',
               content: 'DEPTH',
               role: 'system',
-              placementPolicy: LegacyPromptBlockPlacementPolicy(
+              placement: PromptBlockPlacement(
                 anchor: 'absolute',
                 injectionPosition: 1,
                 depth: 0,
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(
-                sortOrder: 5,
-                injectionOrder: 0,
-              ),
+              priority: PromptBlockPriority(sortOrder: 5, injectionOrder: 0),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
@@ -153,74 +129,66 @@ void main() {
             ),
           ),
         );
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_splice_order',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: const <LegacyPromptBlock>[
-            LegacyPromptBlock(
+          blocks: const <PromptBlock>[
+            PromptBlock(
               id: 'history',
               promptProfileId: 'profile_splice_order',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+              priority: PromptBlockPriority(sortOrder: 1),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'absolute_high_user',
               promptProfileId: 'profile_splice_order',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Absolute High User',
               content: 'ABS_HIGH_USER',
               role: 'user',
-              placementPolicy: LegacyPromptBlockPlacementPolicy(
+              placement: PromptBlockPlacement(
                 anchor: 'absolute',
                 injectionPosition: 1,
                 depth: 1,
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(
-                sortOrder: 10,
-                injectionOrder: 10,
-              ),
+              priority: PromptBlockPriority(sortOrder: 10, injectionOrder: 10),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'absolute_high_system',
               promptProfileId: 'profile_splice_order',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Absolute High System',
               content: 'ABS_HIGH_SYSTEM',
               role: 'system',
-              placementPolicy: LegacyPromptBlockPlacementPolicy(
+              placement: PromptBlockPlacement(
                 anchor: 'absolute',
                 injectionPosition: 1,
                 depth: 1,
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(
-                sortOrder: 11,
-                injectionOrder: 10,
-              ),
+              priority: PromptBlockPriority(sortOrder: 11, injectionOrder: 10),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'absolute_low_system',
               promptProfileId: 'profile_splice_order',
-              kind: LegacyPromptBlockKind.custom,
+              kind: 'core:custom',
               name: 'Absolute Low System',
               content: 'ABS_LOW_SYSTEM',
               role: 'system',
-              placementPolicy: LegacyPromptBlockPlacementPolicy(
+              placement: PromptBlockPlacement(
                 anchor: 'absolute',
                 injectionPosition: 1,
                 depth: 1,
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(
-                sortOrder: 12,
-                injectionOrder: 2,
-              ),
+              priority: PromptBlockPriority(sortOrder: 12, injectionOrder: 2),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
           updatedAt: DateTime.utc(2026, 3, 23),
         );
         final persona = Persona(
+          createdAt: DateTime.utc(2026, 3, 23),
+          updatedAt: DateTime.utc(2026, 3, 23),
           id: 'persona_depth',
           name: 'Depth Persona',
           description: 'PERSONA_DEPTH',
@@ -312,6 +280,8 @@ void main() {
             character: _buildCharacter(),
             promptContext: request.promptContext,
             persona: Persona(
+              createdAt: DateTime.utc(2026, 3, 23),
+              updatedAt: DateTime.utc(2026, 3, 23),
               id: 'persona_top',
               name: 'Top Persona',
               description: 'top',
@@ -327,6 +297,8 @@ void main() {
             character: _buildCharacter(),
             promptContext: request.promptContext,
             persona: Persona(
+              createdAt: DateTime.utc(2026, 3, 23),
+              updatedAt: DateTime.utc(2026, 3, 23),
               id: 'persona_bottom',
               name: 'Bottom Persona',
               description: 'bottom',
@@ -357,26 +329,25 @@ void main() {
       'adds a synthetic author note anchor when AN-adjacent persona needs it',
       () {
         final request = _buildRequest();
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_without_author_note_slot',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: const <LegacyPromptBlock>[
-            LegacyPromptBlock(
+          blocks: const <PromptBlock>[
+            PromptBlock(
               id: 'system',
               promptProfileId: 'profile_without_author_note_slot',
-              kind: LegacyPromptBlockKind.systemPrompt,
+              kind: 'core:systemPrompt',
               name: 'System',
               content: 'SYS',
               role: 'system',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+              priority: PromptBlockPriority(sortOrder: 1),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'history',
               promptProfileId: 'profile_without_author_note_slot',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+              priority: PromptBlockPriority(sortOrder: 2),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
@@ -390,6 +361,8 @@ void main() {
             promptContext: request.promptContext,
             promptProfile: promptProfile,
             persona: Persona(
+              createdAt: DateTime.utc(2026, 3, 23),
+              updatedAt: DateTime.utc(2026, 3, 23),
               id: 'persona_top',
               name: 'Top Persona',
               description: 'top',
@@ -426,44 +399,43 @@ void main() {
         systemPrompt: 'BASE',
         postHistoryInstructions: 'POST_BASE',
       );
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_override',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'system',
             promptProfileId: 'profile_override',
-            kind: LegacyPromptBlockKind.systemPrompt,
+            kind: 'core:systemPrompt',
             name: 'System',
             content: 'BASE',
             role: 'system',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'post',
             promptProfileId: 'profile_override',
-            kind: LegacyPromptBlockKind.postHistoryInstructions,
+            kind: 'core:postHistoryInstructions',
             name: 'Post',
             content: 'POST_BASE',
             role: 'system',
-            protectionPolicy: LegacyPromptBlockProtectionPolicy(
-              forbidOverride: true,
-            ),
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+            protection: PromptBlockProtection(forbidOverride: true),
+            priority: PromptBlockPriority(sortOrder: 2),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_override',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 3),
+            priority: PromptBlockPriority(sortOrder: 3),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
         updatedAt: DateTime.utc(2026, 3, 23),
       );
       final persona = Persona(
+        createdAt: DateTime.utc(2026, 3, 23),
+        updatedAt: DateTime.utc(2026, 3, 23),
         id: 'persona_1',
         name: 'User',
         description: 'desc',
@@ -521,26 +493,25 @@ void main() {
           disabledUnitIds: <String>['system'],
         ),
       );
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_session_disable',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'system',
             promptProfileId: 'profile_session_disable',
-            kind: LegacyPromptBlockKind.systemPrompt,
+            kind: 'core:systemPrompt',
             name: 'System',
             content: 'BASE',
             role: 'system',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_session_disable',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+            priority: PromptBlockPriority(sortOrder: 2),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
@@ -573,26 +544,25 @@ void main() {
           disabledUnitIds: <String>['post'],
         ),
       );
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_character_disable',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_character_disable',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'post',
             promptProfileId: 'profile_character_disable',
-            kind: LegacyPromptBlockKind.postHistoryInstructions,
+            kind: 'core:postHistoryInstructions',
             name: 'Post',
             content: 'POST',
             role: 'system',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+            priority: PromptBlockPriority(sortOrder: 2),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
@@ -661,73 +631,66 @@ void main() {
       'maps world info positions to distinct anchors instead of collapsing them',
       () {
         final request = _buildRequest();
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_wi_slots',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: const <LegacyPromptBlock>[
-            LegacyPromptBlock(
+          blocks: const <PromptBlock>[
+            PromptBlock(
               id: 'system_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'System Marker',
-              provenance: LegacyPromptBlockProvenance(
-                identifier: 'systemPrompt',
-              ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+              provenance: PromptBlockProvenance(identifier: 'systemPrompt'),
+              priority: PromptBlockPriority(sortOrder: 1),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'example_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'Example Marker',
-              provenance: LegacyPromptBlockProvenance(
-                identifier: 'exampleMessages',
-              ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+              provenance: PromptBlockProvenance(identifier: 'exampleMessages'),
+              priority: PromptBlockPriority(sortOrder: 2),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'world_info_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'World Info Marker',
-              provenance: LegacyPromptBlockProvenance(identifier: 'worldInfo'),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 3),
+              provenance: PromptBlockProvenance(identifier: 'worldInfo'),
+              priority: PromptBlockPriority(sortOrder: 3),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'custom_world_info_outlet_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'Custom World Info Outlet Marker',
-              provenance: LegacyPromptBlockProvenance(
+              provenance: PromptBlockProvenance(
                 identifier: 'customWorldInfoOutlet',
               ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 4),
+              priority: PromptBlockPriority(sortOrder: 4),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'world_info_after_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'World Info After Marker',
-              provenance: LegacyPromptBlockProvenance(
-                identifier: 'worldInfoAfter',
-              ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 5),
+              provenance: PromptBlockProvenance(identifier: 'worldInfoAfter'),
+              priority: PromptBlockPriority(sortOrder: 5),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'author_marker',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'Author Marker',
-              provenance: LegacyPromptBlockProvenance(identifier: 'authorNote'),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 6),
+              provenance: PromptBlockProvenance(identifier: 'authorNote'),
+              priority: PromptBlockPriority(sortOrder: 6),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'history',
               promptProfileId: 'profile_wi_slots',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 7),
+              priority: PromptBlockPriority(sortOrder: 7),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
@@ -770,9 +733,7 @@ void main() {
           ],
           groupedWorldInfoEntries:
               const <WorldInfoPosition, List<WorldInfoEntry>>{},
-          resolvedPromptBlocks: promptBlocksFromLegacy(
-            promptProfile.resolvedBlocks,
-          ),
+          resolvedPromptBlocks: promptProfile.blocks,
           promptContext: request.promptContext,
           resolvedVariables: const <String, dynamic>{},
         );
@@ -808,25 +769,24 @@ void main() {
 
     test('orders same-anchor world info shell units by insertionOrder', () {
       final request = _buildRequest();
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_wi_order',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'system_marker',
             promptProfileId: 'profile_wi_order',
-            kind: LegacyPromptBlockKind.marker,
+            kind: 'core:marker',
             name: 'System Marker',
-            provenance: LegacyPromptBlockProvenance(identifier: 'systemPrompt'),
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            provenance: PromptBlockProvenance(identifier: 'systemPrompt'),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_wi_order',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+            priority: PromptBlockPriority(sortOrder: 2),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
@@ -853,9 +813,7 @@ void main() {
           ],
           groupedWorldInfoEntries:
               const <WorldInfoPosition, List<WorldInfoEntry>>{},
-          resolvedPromptBlocks: promptBlocksFromLegacy(
-            promptProfile.resolvedBlocks,
-          ),
+          resolvedPromptBlocks: promptProfile.blocks,
           promptContext: request.promptContext,
           resolvedVariables: const <String, dynamic>{},
         ),
@@ -876,35 +834,32 @@ void main() {
       'prefers runtime outlet over entry outletName for world info outlet anchor',
       () {
         final request = _buildRequest();
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_wi_runtime_outlet',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: const <LegacyPromptBlock>[
-            LegacyPromptBlock(
+          blocks: const <PromptBlock>[
+            PromptBlock(
               id: 'runtime_outlet_marker',
               promptProfileId: 'profile_wi_runtime_outlet',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'Runtime Outlet Marker',
-              provenance: LegacyPromptBlockProvenance(
-                identifier: 'runtimeOutlet',
-              ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+              provenance: PromptBlockProvenance(identifier: 'runtimeOutlet'),
+              priority: PromptBlockPriority(sortOrder: 1),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'world_info_marker',
               promptProfileId: 'profile_wi_runtime_outlet',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'World Info Marker',
-              provenance: LegacyPromptBlockProvenance(identifier: 'worldInfo'),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+              provenance: PromptBlockProvenance(identifier: 'worldInfo'),
+              priority: PromptBlockPriority(sortOrder: 2),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'history',
               promptProfileId: 'profile_wi_runtime_outlet',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 3),
+              priority: PromptBlockPriority(sortOrder: 3),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
@@ -929,9 +884,7 @@ void main() {
             ],
             groupedWorldInfoEntries:
                 const <WorldInfoPosition, List<WorldInfoEntry>>{},
-            resolvedPromptBlocks: promptBlocksFromLegacy(
-              promptProfile.resolvedBlocks,
-            ),
+            resolvedPromptBlocks: promptProfile.blocks,
             promptContext: request.promptContext,
             resolvedVariables: const <String, dynamic>{},
           ),
@@ -947,27 +900,24 @@ void main() {
       'groups outlet units by named outlet and orders them by injectionOrder',
       () {
         final request = _buildRequest();
-        final promptProfile = PromptProfileResource(
+        final promptProfile = _profileGraph(
           id: 'profile_outlet_order',
           name: 'Profile',
-          config: const PromptManagerConfig(sections: <PromptSection>[]),
-          blocks: const <LegacyPromptBlock>[
-            LegacyPromptBlock(
+          blocks: const <PromptBlock>[
+            PromptBlock(
               id: 'custom_outlet_marker',
               promptProfileId: 'profile_outlet_order',
-              kind: LegacyPromptBlockKind.marker,
+              kind: 'core:marker',
               name: 'Custom Outlet Marker',
-              provenance: LegacyPromptBlockProvenance(
-                identifier: 'customOutlet',
-              ),
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+              provenance: PromptBlockProvenance(identifier: 'customOutlet'),
+              priority: PromptBlockPriority(sortOrder: 1),
             ),
-            LegacyPromptBlock(
+            PromptBlock(
               id: 'history',
               promptProfileId: 'profile_outlet_order',
-              kind: LegacyPromptBlockKind.chatHistory,
+              kind: 'core:chatHistory',
               name: 'History',
-              priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+              priority: PromptBlockPriority(sortOrder: 2),
             ),
           ],
           createdAt: DateTime.utc(2026, 3, 23),
@@ -1010,17 +960,16 @@ void main() {
 
     test('disables outlet units when the outlet anchor is missing', () {
       final request = _buildRequest();
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_missing_outlet_anchor',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_missing_outlet_anchor',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
@@ -1076,25 +1025,24 @@ void main() {
 
     test('accepts outlet anchors provided by scaffold shell units', () {
       final request = _buildRequest();
-      final promptProfile = PromptProfileResource(
+      final promptProfile = _profileGraph(
         id: 'profile_scaffold_outlet_anchor',
         name: 'Profile',
-        config: const PromptManagerConfig(sections: <PromptSection>[]),
-        blocks: const <LegacyPromptBlock>[
-          LegacyPromptBlock(
+        blocks: const <PromptBlock>[
+          PromptBlock(
             id: 'world_info_slot',
             promptProfileId: 'profile_scaffold_outlet_anchor',
-            kind: LegacyPromptBlockKind.worldInfo,
+            kind: 'core:worldInfo',
             name: 'World Info Slot',
             role: 'system',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 1),
+            priority: PromptBlockPriority(sortOrder: 1),
           ),
-          LegacyPromptBlock(
+          PromptBlock(
             id: 'history',
             promptProfileId: 'profile_scaffold_outlet_anchor',
-            kind: LegacyPromptBlockKind.chatHistory,
+            kind: 'core:chatHistory',
             name: 'History',
-            priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: 2),
+            priority: PromptBlockPriority(sortOrder: 2),
           ),
         ],
         createdAt: DateTime.utc(2026, 3, 23),
@@ -1133,22 +1081,38 @@ void main() {
   });
 }
 
-LegacyPromptBlock _customBlock({
+PromptBlock _customBlock({
   required String id,
   required String promptProfileId,
   required String content,
   required int sortOrder,
 }) {
-  return LegacyPromptBlock(
+  return PromptBlock(
     id: id,
     promptProfileId: promptProfileId,
-    kind: LegacyPromptBlockKind.custom,
+    kind: 'core:custom',
     name: id,
     content: content,
     role: 'system',
-    priorityPolicy: LegacyPromptBlockPriorityPolicy(sortOrder: sortOrder),
+    priority: PromptBlockPriority(sortOrder: sortOrder),
   );
 }
+
+({PromptProfileResource metadata, List<PromptBlock> blocks}) _profileGraph({
+  required String id,
+  required String name,
+  required List<PromptBlock> blocks,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+}) => (
+  metadata: PromptProfileResource(
+    id: id,
+    name: name,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  ),
+  blocks: blocks,
+);
 
 PromptExecutionPlan _plan({
   required PromptScenarioInput request,
@@ -1216,7 +1180,7 @@ Character _buildCharacter() {
 ResolvedPromptContext _buildResolvedContext({
   required Character character,
   required SessionPromptContext promptContext,
-  PromptProfileResource? promptProfile,
+  ({PromptProfileResource metadata, List<PromptBlock> blocks})? promptProfile,
   Persona? persona,
   List<WorldInfoEntry> worldInfoEntries = const <WorldInfoEntry>[],
 }) {
@@ -1229,13 +1193,10 @@ ResolvedPromptContext _buildResolvedContext({
             .where((entry) => entry.position == position)
             .toList(growable: false),
     },
-    resolvedPromptBlocks: promptBlocksFromLegacy(
-      promptProfile?.resolvedBlocks ??
-          PromptManagerConfig.defaultConfig().toPromptBlocks(),
-    ),
+    resolvedPromptBlocks: promptProfile?.blocks ?? defaultFixturePromptBlocks(),
     promptContext: promptContext,
     persona: persona,
-    promptProfile: promptProfile,
+    promptProfile: promptProfile?.metadata,
     resolvedVariables: const <String, dynamic>{},
   );
 }

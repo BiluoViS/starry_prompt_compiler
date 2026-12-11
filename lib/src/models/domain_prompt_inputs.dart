@@ -1,8 +1,5 @@
-import 'character_entities.dart';
-import 'persona.dart';
-import 'prompt_block.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'prompt_execution_models.dart';
-import 'session_prompt_context.dart';
 import 'world_info.dart';
 
 /// Flat injection hosts own placement, text expansion and the final context.

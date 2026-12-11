@@ -4,21 +4,21 @@ Starry 的领域提示词编译核心。**纯 Dart,宿主无关**:无 Flutter、
 无数据库。领域匹配、覆盖、展开、位置约束和世界书子预算准入在这里；
 执行宿主提供统一成本及额度，并决定最终消息、全局预算与历史窗口。
 
-本包是依赖链的最底层:
+本包直接依赖公共资产底层:
 
 ```
-starry_prompt_compiler          ← 本包,不依赖任何兄弟仓
-  └── starry_domain_entities
-        └── starry_character_card_codec
-              └── starry_injection_service
+starry_domain_entities
+  ├── starry_prompt_compiler
+  └── starry_character_card_codec
+         └── starry_injection_service（同时依赖 compiler 与 entities）
 ```
 
 ## 1. 架构边界
 
 领域主路径是 `buildDomainPlan` → `prepareCandidates` → 宿主计费 →
 `admitCandidates`。候选正文仅展开一次，准入消费冻结结果，不回放宏。
-普通 Assistant 不要求假造 Character。所有宿主均使用同一 planner 和 compiler；
-不得绕过筛选、覆盖和位置决策，手工生成另一份执行计划。
+普通 Assistant 不要求假造 Character。外部注入宿主使用同一 Dart planner 和
+compiler；Starry 原生聊天使用 Rust 引擎。不得绕过相应引擎的筛选与决策。
 
 `/v1/injections:resolve` 是扁平外部注入宿主，明确使用 `flatInjections`、
 `literalInjectionText` 和 `injectionAllowance`；保留裸正文、外部注入额度及
@@ -26,10 +26,9 @@ starry_prompt_compiler          ← 本包,不依赖任何兄弟仓
 Starry 完整模型链默认使用 contextual／expanded／required 策略，不使用这些
 外部端点策略。默认必选内容超限必须报错，不得把外部份额策略用于模型链。
 
-`starry_prompt_compiler.dart` 提供领域入口。
-`starry_prompt_standalone.dart` 提供独立 Dart 宿主的完整装配、成本及历史策略。
-Starry 的生产调用不得使用 standalone 装配器；最终消息由 Rust Host 物化。
-独立示例：`dart run example/standalone.dart` 和 `dart run example/character.dart`。
+`starry_prompt_compiler.dart` 是唯一领域入口。最终消息与全局历史、容量策略
+属于调用方运行时；Starry 原生链由 Rust Host 物化。
+示例：`dart run example/domain.dart` 和 `dart run example/character.dart`。
 
 领域 API 不接受最终装配请求、附件路径或宿主全局裁剪计划；有效行为测试直接驱动
 领域编译和明确选择的宿主装配器，禁止为测试恢复生产兼容接口。
@@ -40,7 +39,8 @@ Starry 的生产调用不得使用 standalone 装配器；最终消息由 Rust H
   一律禁止(当前零违反)。`test/` 下有一处例外
   (`text_recall_calibration_test.dart:21` 用 `dart:io` 读标定数据),
   测试侧按需放行,生产代码不行。
-- 依赖保持最小:当前仅 `intl`。新增依赖需先确认它也是纯 Dart 且无平台绑定。
+- 依赖保持最小：`intl` 与 `starry_domain_entities`。迁出的资产类型不经
+  编译器入口转导出；调用方必须直接引用领域实体。
 
 ## 2. `SessionPromptContext` 只有当前 V1 形态
 
@@ -65,6 +65,12 @@ dart format --set-exit-if-changed .
 ```
 
 验证以实际命令结果为准，不以历史测试数量代替当前检查。
+
+历史布局与成本断言通过 `test/support/rust_fixture_host.dart` 调用主应用的
+Rust 测试宿主，Dart 只编译领域候选。构建 `starry-runtime-core` 的 lib 测试
+（`cargo test --locked --offline -p starry-runtime-core --lib --no-run`），
+将实际生成的测试可执行文件路径设为 `STARRY_DOMAIN_FIXTURE_HOST` 后运行测试。
+该测试接缝不编译进生产运行时，也不恢复 Dart 全局预算或历史装配算法。
 
 使用满足锁文件约束的 SDK。GitHub Actions 已停用；
 分析、测试与格式检查均在本地完成，不触发付费 CI。

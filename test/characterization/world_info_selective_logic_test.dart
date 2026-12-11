@@ -5,6 +5,7 @@
 // match confirmed the entry and there was no way to express exclusion. The
 // matcher also applied `matchWholeWords` to primary keys only, so secondary keys
 // silently fell back to substring matching.
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'package:starry_prompt_compiler/starry_prompt_compiler.dart';
 import 'package:test/test.dart';
 

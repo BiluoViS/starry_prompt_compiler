@@ -1,4 +1,4 @@
-import 'package:starry_prompt_compiler/starry_prompt_compiler.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'package:test/test.dart';
 
 /// Instant-basis guard for the four persisted models that did NOT carry
@@ -10,11 +10,8 @@ import 'package:test/test.dart';
 /// literal, which passes either way — that is why this defect survived 177
 /// green cases.
 ///
-/// The fixtures below feed a *non-UTC* `DateTime`, which is what production
-/// actually persists: all four `fromJson` factories fall back to a bare
-/// `DateTime.now()` (`prompt_profile.dart:44,47`, `prompt_manager.dart:855,856`,
-/// `regex_profile.dart:91,94`, `regex_script.dart:120,123`) and `DateTime.now()`
-/// is local.
+/// The fixtures feed a non-UTC DateTime and require serialization to retain
+/// the instant on a UTC basis.
 ///
 /// The assertion is on the serialized *basis marker*, not on value equality.
 /// A bare `toIso8601String()` on a local instance emits no `Z` and no offset on
@@ -55,7 +52,6 @@ void main() {
     Map<String, dynamic> json() => PromptProfileResource(
       id: 'profile-1',
       name: 'Profile',
-      config: PromptManagerConfig.defaultConfig(),
       createdAt: localAt(),
       updatedAt: localAt(),
     ).toJson();
@@ -80,7 +76,7 @@ void main() {
     Map<String, dynamic> json() => PromptManagerPreset(
       id: 'preset-1',
       name: 'Preset',
-      config: PromptManagerConfig.defaultConfig(),
+      blocks: const [],
       createdAt: localAt(),
       updatedAt: localAt(),
     ).toJson();
@@ -94,12 +90,10 @@ void main() {
     });
 
     test('the json round trip preserves createdAt', () {
-      // Note: `PromptManagerPreset.fromJson` deliberately stamps `updatedAt`
-      // with `DateTime.now()` (`prompt_manager.dart:856`), so only createdAt is
-      // a round-trippable value here.
       final restored = PromptManagerPreset.fromJson(json());
 
       expect(restored.createdAt.isAtSameMomentAs(localAt()), isTrue);
+      expect(restored.updatedAt.isAtSameMomentAs(localAt()), isTrue);
     });
   });
 

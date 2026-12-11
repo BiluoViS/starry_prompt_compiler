@@ -3,6 +3,7 @@
 // test. Source of truth:
 //   test/features/prompt_compiler/regex_service_characterization_test.dart
 // (SUT=package groups). Import rewrites + `pkg.` prefix stripped.
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'package:starry_prompt_compiler/starry_prompt_compiler.dart';
 import 'package:test/test.dart';
 

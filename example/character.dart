@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:starry_prompt_compiler/starry_prompt_standalone.dart';
+import 'package:starry_prompt_compiler/starry_prompt_compiler.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
-/// An independent character host with an at-depth Persona.
+/// Character domain candidates with an at-depth Persona.
 void main() {
   final now = DateTime.utc(2026, 11, 11);
   final character = Character(
@@ -43,11 +44,13 @@ void main() {
   final execution = const PromptExecutionPlanner().buildDomainPlan(
     DomainPromptPlanningInput(
       character: character,
-      persona: const Persona(
+      persona: Persona(
+        createdAt: now,
+        updatedAt: now,
         id: 'persona',
         name: 'Traveler',
         description: 'A curious visitor.',
-        descriptionSettings: PersonaDescriptionSettings(
+        descriptionSettings: const PersonaDescriptionSettings(
           position: PersonaDescriptionPosition.atDepth,
           depth: 1,
         ),
@@ -87,22 +90,7 @@ void main() {
     currentInput: 'Where is the atlas?',
     historyTransformDigest: promptDigest(null),
   );
-  const assembler = StandalonePromptAssembler();
-  final policy = StandalonePromptBudgetPolicy(
-    contextTokens: 4096,
-    outputReserveTokens: 512,
-  );
-  final budget = assembler.prepareAdmission(
-    candidates: candidates,
-    policy: policy,
-  );
-  final plan = const DomainPromptCompiler().admitCandidates(candidates, budget);
-  final result = assembler.assemble(
-    candidates: candidates,
-    plan: plan,
-    policy: policy,
-  );
-  for (final message in result.messages) {
-    stdout.writeln('${message.role.name}: ${message.content}');
+  for (final unit in candidates.units) {
+    stdout.writeln('${unit.role.name}: ${unit.expandedText}');
   }
 }

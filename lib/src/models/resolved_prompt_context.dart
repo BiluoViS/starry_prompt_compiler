@@ -1,14 +1,7 @@
 // Domain history and resolved, immutable authoring resources.
 import 'conversation_turns_models.dart';
-import 'session_prompt_context.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'world_info.dart';
-import 'persona.dart';
-import 'prompt_block.dart';
-import 'prompt_profile.dart';
-import 'regex_profile.dart';
-import 'variable_set.dart';
-import 'character_entities.dart';
-import 'worldbook_entities.dart';
 import 'compiled_prompt_plan.dart';
 
 class CharacterHistoryMessage {

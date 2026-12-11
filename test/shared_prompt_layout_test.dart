@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:starry_prompt_compiler/starry_prompt_standalone.dart';
+import 'support/rust_fixture_host.dart';
 import 'package:test/test.dart';
 
 void main() {
