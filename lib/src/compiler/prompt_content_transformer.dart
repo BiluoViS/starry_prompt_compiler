@@ -1,8 +1,7 @@
 import 'dart:convert';
 
 import '../macros/macro_service.dart';
-import '../models/regex_profile.dart';
-import '../models/regex_script.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import '../regex/regex_service.dart';
 import '../variables/in_memory_variable_store.dart';
 import '../variables/variable_engine.dart';

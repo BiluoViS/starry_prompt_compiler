@@ -30,7 +30,7 @@
 // markdown/prompt/edit gating, depth constraints, and the `_escapeRegex`
 // character table — is byte-identical to the Starry-side source.
 
-import '../models/regex_script.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import '../ports/logger.dart';
 
 /// Service for managing and executing regex scripts.

@@ -6,9 +6,8 @@
 import 'package:intl/intl.dart';
 
 import '../models/resolved_prompt_context.dart';
-import '../models/character_entities.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import '../models/conversation_turns_models.dart';
-import '../models/persona.dart';
 import '../ports/clock.dart';
 import '../ports/locale_tag.dart';
 import '../ports/logger.dart';

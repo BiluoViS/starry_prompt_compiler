@@ -1,4 +1,5 @@
-import 'package:starry_prompt_compiler/starry_prompt_standalone.dart';
+import '../support/rust_fixture_host.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
 class PromptScenarioUserInput {
   const PromptScenarioUserInput({required this.text});

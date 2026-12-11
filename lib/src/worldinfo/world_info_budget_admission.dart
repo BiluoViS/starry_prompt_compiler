@@ -2,7 +2,7 @@ import '../models/prompt_budget_diagnostics.dart';
 import '../models/prompt_execution_models.dart';
 import '../models/compiled_prompt_plan.dart';
 import '../models/prompt_admission_budget.dart';
-import '../models/lore_access.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
 /// External injection allowances use allocation tiers rather than requiring
 /// a complete model context. The model host must enforce its final budget.

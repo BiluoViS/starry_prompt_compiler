@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import '../codec/prompt_plan_wire.dart';
 import 'conversation_turns_models.dart';
-import 'lore_access.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import 'prompt_execution_models.dart';
 
 const promptCompilerContract = 'domain_prompt_v1';
@@ -89,47 +88,6 @@ class PromptSpeakerRef {
       snapshotKey: json.containsKey('snapshot_key')
           ? promptString(json, 'snapshot_key')
           : null,
-    );
-  }
-}
-
-class PromptSourceSnapshot {
-  const PromptSourceSnapshot({
-    required this.key,
-    required this.locator,
-    required this.resourceId,
-    required this.revision,
-    required this.contentHash,
-  });
-
-  final String key;
-  final String locator;
-  final String resourceId;
-  final String revision;
-  final String contentHash;
-
-  Map<String, dynamic> toJson() => {
-    'key': key,
-    'locator': locator,
-    'resource_id': resourceId,
-    'revision': revision,
-    'content_hash': contentHash,
-  };
-
-  factory PromptSourceSnapshot.fromJson(Object? value) {
-    final json = promptObject(value, {
-      'key',
-      'locator',
-      'resource_id',
-      'revision',
-      'content_hash',
-    });
-    return PromptSourceSnapshot(
-      key: promptString(json, 'key'),
-      locator: promptString(json, 'locator'),
-      resourceId: promptString(json, 'resource_id'),
-      revision: promptString(json, 'revision'),
-      contentHash: promptString(json, 'content_hash'),
     );
   }
 }

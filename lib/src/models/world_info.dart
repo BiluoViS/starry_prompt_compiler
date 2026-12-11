@@ -11,9 +11,10 @@
 // sites remain byte-identical to the Starry source. Class/field/enum
 // names are byte-identical to the Starry source.
 
-import 'worldbook_entities.dart' as starry_worldbook;
+import 'package:starry_domain_entities/starry_domain_entities.dart'
+    as starry_worldbook;
 import 'compiled_prompt_plan.dart';
-import 'lore_access.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
 enum WorldInfoPosition {
   before,
@@ -27,33 +28,25 @@ enum WorldInfoPosition {
 }
 
 WorldInfoPosition worldInfoPositionFromString(String raw) {
-  switch (raw.trim().toLowerCase()) {
-    case 'after':
+  switch (canonicalWorldInfoPosition(raw)) {
     case 'after_char':
-    case 'afterchardefs':
       return WorldInfoPosition.after;
     case 'before_author_note':
-    case 'antop':
       return WorldInfoPosition.anTop;
     case 'after_author_note':
-    case 'anbottom':
       return WorldInfoPosition.anBottom;
     case 'at_depth':
-    case 'atdepth':
       return WorldInfoPosition.atDepth;
     case 'before_example':
-    case 'emtop':
       return WorldInfoPosition.emTop;
     case 'after_example':
-    case 'embottom':
       return WorldInfoPosition.emBottom;
     case 'outlet':
       return WorldInfoPosition.outlet;
-    case 'before':
     case 'before_char':
-    case 'beforechardefs':
-    default:
       return WorldInfoPosition.before;
+    default:
+      throw InvalidWorldInfoPositionException(rawValue: raw);
   }
 }
 

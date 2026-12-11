@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:starry_prompt_compiler/starry_prompt_standalone.dart';
+import 'package:starry_prompt_compiler/starry_prompt_compiler.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 
-/// Run with `dart run example/standalone.dart`. No Flutter, Rust or database.
+/// Frozen domain candidates; final messages and model budgets belong to a host.
 void main() {
   const source = PromptSourceSnapshot(
     key: 'profile:1',
@@ -50,25 +51,8 @@ void main() {
     currentInput: '你好',
     historyTransformDigest: promptDigest(null),
   );
-  final policy = StandalonePromptBudgetPolicy(
-    contextTokens: 4096,
-    outputReserveTokens: 512,
-  );
-  const assembler = StandalonePromptAssembler();
-  final budget = assembler.prepareAdmission(
-    candidates: candidates,
-    policy: policy,
-  );
-  final plan = const DomainPromptCompiler().admitCandidates(candidates, budget);
-  final result = assembler.assemble(
-    candidates: candidates,
-    plan: plan,
-    policy: policy,
-  );
-  for (final message in result.messages) {
-    stdout.writeln('${message.role.name}: ${message.content}');
+  for (final unit in candidates.units) {
+    stdout.writeln('${unit.role.name}: ${unit.expandedText}');
   }
-  stdout.writeln(
-    'estimated tokens: ${result.estimatedTokens}/${policy.inputLimit}',
-  );
+  stdout.writeln('candidate digest: ${candidates.digest}');
 }

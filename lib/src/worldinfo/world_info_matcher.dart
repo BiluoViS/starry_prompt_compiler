@@ -19,11 +19,11 @@
 // characterization goldens stay valid under SUT=package.
 
 import 'dart:collection';
-import '../models/lore_access.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
+import 'lore_eligibility.dart';
 import '../models/compiled_prompt_plan.dart';
 
 import '../models/world_info.dart';
-import '../models/worldbook_entities.dart';
 import 'text_recall.dart';
 
 /// Why an entry entered the match set.

@@ -1,4 +1,4 @@
-// Diagnostics shared by domain admission and standalone assembly.
+// Diagnostics for domain admission.
 
 enum RetainDecision {
   retain,

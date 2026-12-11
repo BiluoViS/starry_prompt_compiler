@@ -6,16 +6,10 @@
 // Class / enum / field / method names byte-identical to the Starry source.
 // The `const` ctor takes no Ports (Planner is already pure: no clock,
 // random, locale, or logger surface).
-import '../models/session_prompt_context.dart';
+import 'package:starry_domain_entities/starry_domain_entities.dart';
 import '../models/world_info.dart';
 import '../models/prompt_execution_models.dart';
-import '../models/persona.dart';
-import '../models/prompt_block.dart';
-import '../models/prompt_manager.dart';
-import '../models/character_entities.dart';
 import '../models/domain_prompt_inputs.dart';
-import '../models/lore_access.dart';
-import '../codec/prompt_plan_wire.dart';
 
 const characterCardProjectionPrefixes = {
   'description': 'Description:\n',
@@ -1102,7 +1096,7 @@ class PromptExecutionPlanner {
       'systemPrompt' =>
         character.systemPrompt.isNotEmpty
             ? character.systemPrompt
-            : PromptSection.getDefaultContent(PromptSectionType.systemPrompt),
+            : defaultPromptBlockContent('systemPrompt'),
       'characterDescription' => _cardField(
         'description',
         character.description,
@@ -1116,10 +1110,8 @@ class PromptExecutionPlanner {
       'postHistoryInstructions' =>
         character.postHistoryInstructions.isNotEmpty
             ? character.postHistoryInstructions
-            : PromptSection.getDefaultContent(
-                PromptSectionType.postHistoryInstructions,
-              ),
-      'nsfw' => PromptSection.getDefaultContent(PromptSectionType.nsfw),
+            : defaultPromptBlockContent('postHistoryInstructions'),
+      'nsfw' => defaultPromptBlockContent('nsfw'),
       _ => '',
     };
   }
