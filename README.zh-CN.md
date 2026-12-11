@@ -16,15 +16,15 @@
 
 ```sh
 dart pub get
-dart run example/standalone.dart
+dart run example/domain.dart
 dart run example/character.dart
 ```
 
-[通用助手示例](example/standalone.dart)演示如何组装消息；[角色示例](example/character.dart)在消息中加入角色描述与用户人设。
+[领域示例](example/domain.dart)冻结通用助手展开后的候选；[角色示例](example/character.dart)加入角色描述与用户人设。
 
-应用自行组装消息时使用 [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart)；需要库组装消息、为历史记录分配预算时，使用 [`starry_prompt_standalone.dart`](lib/starry_prompt_standalone.dart)。
+使用 [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) 完成领域规划、展开与准入。最终消息、模型容量与历史策略由调用方运行时负责。
 
-上层 Starry 包通过固定 Git 提交依赖本仓库。更新依赖时，按 compiler → entities → codec → service 的顺序发布；依赖发布后更新下游 Git ref，最后更新插件的 `core-source.json`。
+本包通过兄弟 path 依赖公共领域实体；资产调用方直接引用实体包，编译器不转导出资产。发布顺序为 entities → compiler／codec → service。Git 分发与插件 `core-source.json` 仅使用真实公开提交。
 
 ## 许可证
 
