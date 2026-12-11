@@ -4,15 +4,29 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-一个纯 Dart 提示词编译库，将角色设定、世界书条目和对话上下文编译成提示词。支持展开宏、匹配世界书条目，以及在预算内筛选内容。
+Starry 原生助手、角色、预览和 Forge 路径使用的提示词编译库。仓库根目录的 Rust Cargo 包服务原生执行链，`lib/` 内的 Dart 领域 API 服务外部注入宿主。
 
-世界书在召回前核验宿主确认的条件、已达阶段和发言角色，以完整投射身份精确去重。同预算层内，`budget_priority` 越大越先保留，与注入顺序独立；匹配和预算决策均提供结构化追踪。
+编译器展开模板、匹配知识、应用正则，返回冻结正文、来源身份、等价关系和位置约束。调用方提供已授权资料、当前分支历史，以及明确的时间、变量和随机环境。编译不访问存储、网络、系统时钟或模型。
 
-宿主可将 `prepareCandidates` 的展开记录交给 `freezeCardProjections`，复用原生卡字段结果，并在同一冻结环境中展开其他 Skill 段落；准入时不重放宏。
+执行 runtime 负责模型容量、附件和工具成本、历史布局、预算取舍及供应商请求。工具续轮与压缩后装配消费原冻结结果，不重新展开资料。保留优先级与输出顺序分别处理。
 
 ## 快速开始
 
-使用 Dart 3.9.2 或更新版本。克隆本仓库后，可直接运行示例：
+使用 Rust 1.88 或更新版本：
+
+```sh
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo fmt --check
+```
+
+[公共 API](src/lib.rs)提供 `compile(&CompileInput) -> Result<Frozen, Error>`、本地开场白展开、知识匹配与正则预览。[编译测试](tests/compile.rs)包含助手、角色、Persona 和命名知识插槽的完整输入。
+
+生产调用方须固定经审阅的 Git revision 与源码摘要。离线构建提供锁定依赖和 Cargo 来源替换配置，再使用 `--locked --offline`。`BUILD_ID` 标识二进制实际链接的编译器源码；调用方同时记录依赖锁和二进制摘要。
+
+## Dart 调用方
+
+使用 Dart 3.9.2 或更新版本：
 
 ```sh
 dart pub get
@@ -24,7 +38,9 @@ dart run example/character.dart
 
 使用 [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) 完成领域规划、展开与准入。最终消息、模型容量与历史策略由调用方运行时负责。
 
-本包通过兄弟 path 依赖公共领域实体；资产调用方直接引用实体包，编译器不转导出资产。发布顺序为 entities → compiler／codec → service。Git 分发与插件 `core-source.json` 仅使用真实公开提交。
+本包通过兄弟 path 依赖公共领域实体；资产调用方直接引用实体包，编译器不转导出资产。发布顺序为 entities → compiler／codec → service。Git 分发与插件 `core-source.json` 仅使用真实公开提交，既有原生调用方继续使用锁定的 Cargo revision。
+
+修改 Dart 接口时运行 `dart analyze`、`dart test` 和 `dart format --set-exit-if-changed .`。原生编译修改使用上面的 Rust 检查，以及受影响的调用方测试。
 
 ## 许可证
 

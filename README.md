@@ -4,15 +4,29 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-A pure Dart library that compiles character settings, worldbook entries, and conversation context into prompts. It expands macros, matches worldbook entries, and selects prompt content within a budget.
+A prompt compiler for Starry's native assistant, character, preview and Forge paths, with a Rust Cargo package at the repository root and a Dart domain API in `lib/` for external injection hosts.
 
-Worldbook matching checks host-verified conditions, reached stages and speaker scope before recall. Exact projection identities support deduplication; `budget_priority` retains higher values first within a budget tier, independently of insertion order. Matching and admission expose structured traces.
+The compiler expands templates, matches knowledge, applies regex rules and records frozen content, source identities, equivalences and placement constraints. The caller supplies authorized assets, the current branch's history and an explicit clock, variable and random environment. Compilation does not access storage, the network, the system clock or a model.
 
-Hosts can use `prepareCandidates` expansion observations with `freezeCardProjections` to reuse native card field results and expand other Skill sections in the same frozen environment, without replaying macros during admission.
+The execution runtime owns model capacity, attachment and tool costs, history layout, budget selection and provider requests. It consumes the original frozen result for tool continuations and after compaction; it does not expand the source again. Retention priority and output order are separate.
 
 ## Quick start
 
-Clone this repository with Dart 3.9.2 or later and run either example:
+Use Rust 1.88 or later:
+
+```sh
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo fmt --check
+```
+
+The [public API](src/lib.rs) exposes `compile(&CompileInput) -> Result<Frozen, Error>`, local opening expansion, knowledge matching and regex preview. [Compilation tests](tests/compile.rs) provide complete inputs for assistants, characters, Persona and named knowledge outlets.
+
+Production consumers must pin a reviewed Git revision and its source digest. For an offline build, provide the locked dependencies and Cargo source replacement configuration, then run with `--locked --offline`. `BUILD_ID` identifies the compiler source actually linked into a binary; the consumer also records its dependency lock and binary digest.
+
+## Dart consumers
+
+Use Dart 3.9.2 or later:
 
 ```sh
 dart pub get
@@ -28,7 +42,10 @@ This Dart engine depends on `starry_domain_entities` through a sibling path.
 Consumers import public assets directly from that package; this library does
 not re-export asset models. Publish entities before compiler and codec, then
 publish the injection service. Git distribution and the plugin's
-`core-source.json` require real published references.
+`core-source.json` require real published references. Existing native consumers
+continue to use their pinned Cargo revision.
+
+Validate changes to the Dart interfaces with `dart analyze`, `dart test` and `dart format --set-exit-if-changed .`. Native compilation changes use the Rust checks above and affected consumer tests.
 
 ## License
 

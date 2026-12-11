@@ -1,8 +1,23 @@
 # AGENTS.md — starry_prompt_compiler
 
-Starry 的领域提示词编译核心。**纯 Dart,宿主无关**:无 Flutter、无 Riverpod、无 I/O、
-无数据库。领域匹配、覆盖、展开、位置约束和世界书子预算准入在这里；
-执行宿主提供统一成本及额度，并决定最终消息、全局预算与历史窗口。
+Starry 的领域提示词编译核心。仓库根目录的 Cargo 包是原生执行链的编译库；
+`lib/` 内的 Dart 包服务外部注入宿主，公共资产类型由同级领域实体包提供。
+
+## Rust 原生库
+
+- `compile` 只消费显式输入，负责匹配、覆盖、模板、变量、正则、来源等价关系和
+  抽象位置。禁止数据库、网络、系统时间、模型调用及宿主权限授予。
+- Runtime 唯一决定真实模型预算、历史布局、工具交换和最终报文。编译正文冻结后，
+  续轮和摘要后的重估不得回放宏或重新读取资产。
+- 生产调用方锁定本仓经审阅的 Git revision、源码摘要和 Cargo.lock；不以可变
+  分支头或临时 path 依赖作为正式制品来源。
+- 修改原生代码运行 `cargo test --locked`、`cargo clippy --all-targets --locked -- -D warnings`
+  和 `cargo fmt --check`，并验证受影响的 Host、FFI 或 Forge 入口。离线材料使用
+  `--locked --offline`，缺件、内容改变及组件身份错配须明确拒绝。
+- 不修改应用现有同级 Dart 检出的分支；不在应用内复制编译器实现。
+
+以下各节约束仍在使用的 Dart 包和外部宿主接口，不用于恢复原生 Dart 执行路径。
+该 Dart 包无 Flutter、Riverpod、I/O 或数据库；外部宿主提供其自身成本和额度。
 
 本包直接依赖公共资产底层:
 
