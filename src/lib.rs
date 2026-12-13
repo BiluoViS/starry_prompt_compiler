@@ -3,6 +3,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod admission;
 mod character;
 pub mod knowledge;
 mod plan;

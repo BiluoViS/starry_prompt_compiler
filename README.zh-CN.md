@@ -4,7 +4,7 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-Starry 原生助手、角色、预览和 Forge 路径使用的提示词编译库。仓库根目录的 Rust Cargo 包服务原生执行链，`lib/` 内的 Dart 领域 API 服务外部注入宿主。
+Starry 原生助手、角色、预览和 Forge 路径使用的纯 Rust 提示词编译库，并提供 JSON 进、JSON 出的 C ABI，供 Dart 注入服务调用。本仓不再包含 Dart 包。
 
 编译器展开模板、匹配知识、应用正则，返回冻结正文、来源身份、等价关系和位置约束。调用方提供已授权资料、当前分支历史，以及明确的时间、变量和随机环境。编译不访问存储、网络、系统时钟或模型。
 
@@ -15,32 +15,44 @@ Starry 原生助手、角色、预览和 Forge 路径使用的提示词编译库
 使用 Rust 1.88 或更新版本：
 
 ```sh
-cargo test --locked
-cargo clippy --all-targets --locked -- -D warnings
-cargo fmt --check
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
 ```
 
 [公共 API](src/lib.rs)提供 `compile(&CompileInput) -> Result<Frozen, Error>`、本地开场白展开、知识匹配与正则预览。[编译测试](tests/compile.rs)包含助手、角色、Persona 和命名知识插槽的完整输入。
 
 生产调用方须固定经审阅的 Git revision 与源码摘要。离线构建提供锁定依赖和 Cargo 来源替换配置，再使用 `--locked --offline`。`BUILD_ID` 标识二进制实际链接的编译器源码；调用方同时记录依赖锁和二进制摘要。
 
-## Dart 调用方
+## C ABI
 
-使用 Dart 3.9.2 或更新版本：
+`ffi/` 产出 `cdylib` 与 `staticlib`。所有请求和响应都是 UTF-8 JSON 信封：
 
-```sh
-dart pub get
-dart run example/domain.dart
-dart run example/character.dart
+```json
+{"ok":true,"result":{"...": "..."}}
+{"ok":false,"error":{"code":"invalid_input","message":"..."}}
 ```
 
-[领域示例](example/domain.dart)冻结通用助手展开后的候选；[角色示例](example/character.dart)加入角色描述与用户人设。
+导出：
 
-使用 [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) 完成领域规划、展开与准入。最终消息、模型容量与历史策略由调用方运行时负责。
+- `starry_prompt_compiler_resolve`
+- `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_prepare`
+- `starry_prompt_compiler_match`
+- `starry_prompt_compiler_admit`
+- `starry_prompt_compiler_admit_flat`
+- `starry_prompt_compiler_expand_macros`
+- `starry_prompt_compiler_apply_regex`
+- `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_free`
 
-本包通过兄弟 path 依赖公共领域实体；资产调用方直接引用实体包，编译器不转导出资产。发布顺序为 entities → compiler／codec → service。Git 分发与插件 `core-source.json` 仅使用真实公开提交，既有原生调用方继续使用锁定的 Cargo revision。
+响应字符串由 Rust 分配；调用方拥有它，必须把原指针交给 `starry_prompt_compiler_free`。不要用其他分配器释放。
 
-修改 Dart 接口时运行 `dart analyze`、`dart test` 和 `dart format --set-exit-if-changed .`。原生编译修改使用上面的 Rust 检查，以及受影响的调用方测试。
+## 调用方
+
+- `starry_injection_service` 通过 `dart:ffi` 加载动态库，HTTP、资产 codec 和响应整形仍留在 Dart。
+- 旧 Dart 包保留在 `pre-rust-only` tag，供 DSH 过渡；主分支不再维护。
+- 原生调用方固定经审阅的 Cargo revision，并校验 `BUILD_ID`。
 
 ## 许可证
 

@@ -4,7 +4,7 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-A prompt compiler for Starry's native assistant, character, preview and Forge paths, with a Rust Cargo package at the repository root and a Dart domain API in `lib/` for external injection hosts.
+A pure Rust prompt compiler for Starry's native assistant, character, preview and Forge paths, plus a JSON-in/JSON-out C ABI for the Dart injection service. There is no Dart package in this repository.
 
 The compiler expands templates, matches knowledge, applies regex rules and records frozen content, source identities, equivalences and placement constraints. The caller supplies authorized assets, the current branch's history and an explicit clock, variable and random environment. Compilation does not access storage, the network, the system clock or a model.
 
@@ -15,37 +15,44 @@ The execution runtime owns model capacity, attachment and tool costs, history la
 Use Rust 1.88 or later:
 
 ```sh
-cargo test --locked
-cargo clippy --all-targets --locked -- -D warnings
-cargo fmt --check
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
 ```
 
 The [public API](src/lib.rs) exposes `compile(&CompileInput) -> Result<Frozen, Error>`, local opening expansion, knowledge matching and regex preview. [Compilation tests](tests/compile.rs) provide complete inputs for assistants, characters, Persona and named knowledge outlets.
 
 Production consumers must pin a reviewed Git revision and its source digest. For an offline build, provide the locked dependencies and Cargo source replacement configuration, then run with `--locked --offline`. `BUILD_ID` identifies the compiler source actually linked into a binary; the consumer also records its dependency lock and binary digest.
 
-## Dart consumers
+## C ABI
 
-Use Dart 3.9.2 or later:
+`ffi/` builds `cdylib` and `staticlib` artifacts. Every request and response is a UTF-8 JSON envelope:
 
-```sh
-dart pub get
-dart run example/domain.dart
-dart run example/character.dart
+```json
+{"ok":true,"result":{"...": "..."}}
+{"ok":false,"error":{"code":"invalid_input","message":"..."}}
 ```
 
-The [domain example](example/domain.dart) freezes expanded assistant candidates. The [character example](example/character.dart) adds a character description and a user persona.
+Exports:
 
-Use [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) for domain planning, expansion and admission. The calling runtime owns final message assembly, model capacity and history policy.
+- `starry_prompt_compiler_resolve`
+- `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_prepare`
+- `starry_prompt_compiler_match`
+- `starry_prompt_compiler_admit`
+- `starry_prompt_compiler_admit_flat`
+- `starry_prompt_compiler_expand_macros`
+- `starry_prompt_compiler_apply_regex`
+- `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_free`
 
-This Dart engine depends on `starry_domain_entities` through a sibling path.
-Consumers import public assets directly from that package; this library does
-not re-export asset models. Publish entities before compiler and codec, then
-publish the injection service. Git distribution and the plugin's
-`core-source.json` require real published references. Existing native consumers
-continue to use their pinned Cargo revision.
+Rust allocates every response string; the caller owns it and must pass the original pointer to `starry_prompt_compiler_free`. Do not free it with another allocator.
 
-Validate changes to the Dart interfaces with `dart analyze`, `dart test` and `dart format --set-exit-if-changed .`. Native compilation changes use the Rust checks above and affected consumer tests.
+## Consumers
+
+- `starry_injection_service` loads the shared library through `dart:ffi` and keeps HTTP, asset codecs and response shaping in Dart.
+- The old Dart package remains available at the `pre-rust-only` tag for the DSH transition; the main branch does not maintain it.
+- Native consumers pin a reviewed Cargo revision and verify `BUILD_ID`.
 
 ## License
 

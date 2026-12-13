@@ -91,6 +91,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "starry-prompt-compiler-ffi"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "starry-prompt-compiler",
+]
+
+[[package]]
 name = "syn"
 version = "3.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,6 @@
+[toolchain]
+# MSRV remains 1.88 (Cargo.toml rust-version); pin the installed stable for
+# reproducible local builds without triggering a toolchain download.
+channel = "1.96.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
