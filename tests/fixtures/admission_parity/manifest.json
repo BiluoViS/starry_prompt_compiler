@@ -1,0 +1,17 @@
+{
+  "source_revision": "pre-rust-only",
+  "source_commit": "67e8ae51deb9b422809c36b20a870dcce4917144",
+  "source_test": "test/required_projection_fixture_test.dart",
+  "comparison": [
+    "selected_unit_ids",
+    "emission_ids",
+    "admission_trace"
+  ],
+  "regression_tests": [
+    "tests/knowledge.rs::cross_book_cascade_uses_each_books_depth_and_preserves_entry_identity",
+    "tests/knowledge.rs::bm25_statistics_span_all_eligible_documents_and_use_utf16_lengths",
+    "tests/regex.rs::preserves_asset_flags_group_expansion_and_name_substitution",
+    "tests/admission_parity.rs::preserves_stable_admission_error_codes"
+  ],
+  "purpose": "Dart admission output replayed through the Rust admission boundary"
+}
