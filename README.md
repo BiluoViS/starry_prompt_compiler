@@ -44,9 +44,14 @@ Exports:
 - `starry_prompt_compiler_expand_macros`
 - `starry_prompt_compiler_apply_regex`
 - `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_metadata`
 - `starry_prompt_compiler_free`
 
 Rust allocates every response string; the caller owns it and must pass the original pointer to `starry_prompt_compiler_free`. Do not free it with another allocator.
+
+`starry_prompt_compiler_metadata` returns `core_build_id`, `ffi_abi_version`, and
+`schema_digest`. Dart callers should validate all three before serving requests.
+`STARRY_PROMPT_COMPILER_EXPECTED_BUILD_ID` can require an exact build ID match.
 
 ## Consumers
 

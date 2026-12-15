@@ -20,6 +20,9 @@ use starry_prompt_compiler::regex::{Rule, Substitution, preview};
 use starry_prompt_compiler::template::{TemplateContext, TemplateEnvironment, TemplateState};
 use starry_prompt_compiler::{BUILD_ID, CompileInput, Frozen, compile};
 
+const FFI_ABI_VERSION: &str = "1";
+const FFI_SCHEMA_DIGEST: &str = "starry-prompt-compiler-ffi-v1";
+
 #[derive(Debug, Deserialize)]
 struct AdmitRequest {
     candidates: PreparedCandidates,
@@ -121,6 +124,13 @@ struct AdmitFlatResult {
 struct ErrorBody {
     code: String,
     message: String,
+}
+
+#[derive(Debug, Serialize)]
+struct Metadata {
+    core_build_id: &'static str,
+    ffi_abi_version: &'static str,
+    schema_digest: &'static str,
 }
 
 fn ok_envelope<T: Serialize>(value: &T) -> String {
@@ -429,6 +439,18 @@ pub extern "C" fn starry_prompt_compiler_build_id() -> *mut c_char {
     to_c_string(BUILD_ID.to_string())
 }
 
+#[unsafe(no_mangle)]
+pub extern "C" fn starry_prompt_compiler_metadata() -> *mut c_char {
+    to_c_string(
+        serde_json::to_string(&Metadata {
+            core_build_id: BUILD_ID,
+            ffi_abi_version: FFI_ABI_VERSION,
+            schema_digest: FFI_SCHEMA_DIGEST,
+        })
+        .unwrap_or_else(|error| error_envelope("serialize_failed", error.to_string())),
+    )
+}
+
 /// # Safety
 /// `pointer` must be a value returned by one of the functions in this crate,
 /// or null. It must not be freed twice.
@@ -523,6 +545,19 @@ mod tests {
     #[test]
     fn build_id_is_available() {
         assert_eq!(BUILD_ID.len(), 16);
+    }
+
+    #[test]
+    fn metadata_pins_core_and_abi_contract() {
+        let pointer = starry_prompt_compiler_metadata();
+        let text = unsafe { CStr::from_ptr(pointer) }
+            .to_string_lossy()
+            .into_owned();
+        unsafe { starry_prompt_compiler_free(pointer) };
+        let value: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["core_build_id"], BUILD_ID);
+        assert_eq!(value["ffi_abi_version"], FFI_ABI_VERSION);
+        assert_eq!(value["schema_digest"], FFI_SCHEMA_DIGEST);
     }
 
     #[test]

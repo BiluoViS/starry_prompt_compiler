@@ -44,9 +44,16 @@ cargo fmt --all --check
 - `starry_prompt_compiler_expand_macros`
 - `starry_prompt_compiler_apply_regex`
 - `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_metadata`
 - `starry_prompt_compiler_free`
 
 响应字符串由 Rust 分配；调用方拥有它，必须把原指针交给 `starry_prompt_compiler_free`。不要用其他分配器释放。
+
+`starry_prompt_compiler_metadata` 返回 JSON 元数据，其中包含 `core_build_id`、
+`ffi_abi_version` 和 `schema_digest`。Dart 调用方在启动时应先读取并校验这三项，
+再处理请求；也可以设置 `STARRY_PROMPT_COMPILER_EXPECTED_BUILD_ID`，要求二进制与
+部署清单中的源码构建 ID 完全一致。元数据校验失败时应拒绝启动，避免把不匹配的
+动态库当成可用服务。
 
 ## 调用方
 

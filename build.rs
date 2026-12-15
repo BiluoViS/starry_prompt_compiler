@@ -32,7 +32,14 @@ fn visit(root: &Path, path: &Path, hash: &mut u64) {
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut hash = 0xcbf29ce484222325;
-    for entry in ["build.rs", "src"] {
+    for entry in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "build.rs",
+        "src",
+        "ffi/Cargo.toml",
+        "ffi/src",
+    ] {
         println!("cargo:rerun-if-changed={entry}");
         visit(root, &root.join(entry), &mut hash);
     }
