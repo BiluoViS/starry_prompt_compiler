@@ -5,7 +5,7 @@
 //! expansion and model capacity; this module only selects and charges frozen
 //! units against an explicit budget.
 
-use std::cmp::Ordering;
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -439,17 +439,17 @@ pub fn admit_candidates(
     let mut global_remaining = budget.worldbook_available_tokens;
     let mut policy_remaining = policy_limit;
     let mut book_remaining = worldbook_token_budgets.clone();
-    let mut selected: BTreeSet<String> = budget
+    let mut selection = AdmissionSelection::default();
+    let previously_admitted: BTreeSet<&str> = budget
         .admitted_non_worldbook_unit_ids
         .iter()
-        .cloned()
+        .map(String::as_str)
         .collect();
-    let mut seen: BTreeSet<UnitIdentity> = candidates
-        .units
-        .iter()
-        .filter(|unit| selected.contains(&unit.unit_id))
-        .flat_map(|unit| unit.unit_projections.iter().cloned())
-        .collect();
+    for unit in &candidates.units {
+        if previously_admitted.contains(unit.unit_id.as_str()) {
+            selection.retain(unit);
+        }
+    }
     let mut trace = candidates.trace.clone();
     trace.extend(budget.trace.iter().cloned());
 
@@ -458,12 +458,14 @@ pub fn admit_candidates(
         .iter()
         .filter(|unit| unit.worldbook_id.is_some())
         .collect();
-    worldbook_units.sort_by(|left, right| compare_priority(left, right, enforce_required));
+    worldbook_units.sort_by(|left, right| {
+        priority(left, enforce_required).cmp(&priority(right, enforce_required))
+    });
 
     for unit in worldbook_units.iter().copied().filter(|unit| {
         (enforce_required && unit.retention == Retention::Required) || unit.ignore_worldbook_budget
     }) {
-        if already_admitted(unit, &seen, &mut trace) {
+        if trace_if_covered(unit, &selection, &mut trace) {
             continue;
         }
         let cost = *costs.get(&unit.unit_id).ok_or_else(|| {
@@ -505,7 +507,7 @@ pub fn admit_candidates(
                 book_remaining.insert(book_id.clone(), limit - cost);
             }
         }
-        retain(unit, &mut selected, &mut seen, &mut trace);
+        selection.retain(unit);
         trace.push(AdmissionTrace {
             unit_id: unit.unit_id.clone(),
             stage: "budget".to_string(),
@@ -522,7 +524,7 @@ pub fn admit_candidates(
         (!enforce_required || unit.retention != Retention::Required)
             && !unit.ignore_worldbook_budget
     }) {
-        if already_admitted(unit, &seen, &mut trace) {
+        if trace_if_covered(unit, &selection, &mut trace) {
             continue;
         }
         let cost = *costs.get(&unit.unit_id).ok_or_else(|| {
@@ -546,7 +548,7 @@ pub fn admit_candidates(
             if let (Some(book_id), Some(limit)) = (unit.worldbook_id.as_ref(), book_limit) {
                 book_remaining.insert(book_id.clone(), limit - cost);
             }
-            retain(unit, &mut selected, &mut seen, &mut trace);
+            selection.retain(unit);
         }
         trace.push(AdmissionTrace {
             unit_id: unit.unit_id.clone(),
@@ -563,13 +565,13 @@ pub fn admit_candidates(
     let selected_unit_ids = candidates
         .units
         .iter()
-        .filter(|unit| selected.contains(&unit.unit_id))
+        .filter(|unit| selection.contains(&unit.unit_id))
         .map(|unit| unit.unit_id.clone())
         .collect();
     let emissions = candidates
         .emissions
         .iter()
-        .filter(|emission| selected.contains(&emission.unit_id))
+        .filter(|emission| selection.contains(&emission.unit_id))
         .cloned()
         .collect();
 
@@ -584,17 +586,35 @@ pub fn admit_candidates(
     })
 }
 
-fn already_admitted(
+/// Bookkeeping for accepted whole units. Ranking, charging, and result order
+/// stay with the caller. A rejected unit must never publish projection keys.
+#[derive(Default)]
+struct AdmissionSelection {
+    retained: BTreeSet<String>,
+    covered: BTreeSet<UnitIdentity>,
+}
+
+impl AdmissionSelection {
+    fn contains(&self, unit_id: &str) -> bool {
+        self.retained.contains(unit_id)
+    }
+
+    fn covers(&self, projections: &[UnitIdentity]) -> bool {
+        projections_covered(projections, |identity| self.covered.contains(identity))
+    }
+
+    fn retain(&mut self, unit: &PreparedUnit) {
+        self.retained.insert(unit.unit_id.clone());
+        self.covered.extend(unit.unit_projections.iter().cloned());
+    }
+}
+
+fn trace_if_covered(
     unit: &PreparedUnit,
-    seen: &BTreeSet<UnitIdentity>,
+    selection: &AdmissionSelection,
     trace: &mut Vec<AdmissionTrace>,
 ) -> bool {
-    if unit.unit_projections.is_empty()
-        || !unit
-            .unit_projections
-            .iter()
-            .all(|identity| seen.contains(identity))
-    {
+    if !selection.covers(&unit.unit_projections) {
         return false;
     }
     trace.push(AdmissionTrace {
@@ -606,46 +626,46 @@ fn already_admitted(
     true
 }
 
-fn retain(
-    unit: &PreparedUnit,
-    selected: &mut BTreeSet<String>,
-    seen: &mut BTreeSet<UnitIdentity>,
-    _trace: &mut Vec<AdmissionTrace>,
-) {
-    selected.insert(unit.unit_id.clone());
-    seen.extend(unit.unit_projections.iter().cloned());
+/// Shared ordering for host reservations and final worldbook admission.
+/// The host wire accepts priorities wider than the compiler input.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub struct AdmissionOrder<'a> {
+    required: Reverse<bool>,
+    ignore_budget: Reverse<bool>,
+    tier: BudgetTier,
+    priority: Reverse<i64>,
+    id: &'a str,
 }
 
-fn compare_priority(left: &PreparedUnit, right: &PreparedUnit, enforce_required: bool) -> Ordering {
-    let mandatory = if enforce_required {
-        bool_descending(left.retention == Retention::Required)
-            .cmp(&bool_descending(right.retention == Retention::Required))
-    } else {
-        Ordering::Equal
-    };
-    if mandatory != Ordering::Equal {
-        return mandatory;
+pub fn admission_order(
+    required: bool,
+    ignore_budget: bool,
+    tier: BudgetTier,
+    priority: i64,
+    id: &str,
+) -> AdmissionOrder<'_> {
+    AdmissionOrder {
+        required: Reverse(required),
+        ignore_budget: Reverse(ignore_budget),
+        tier,
+        priority: Reverse(priority),
+        id,
     }
-
-    let ignore = bool_descending(left.ignore_worldbook_budget)
-        .cmp(&bool_descending(right.ignore_worldbook_budget));
-    if ignore != Ordering::Equal {
-        return ignore;
-    }
-
-    let tier = left.budget_tier.cmp(&right.budget_tier);
-    if tier != Ordering::Equal {
-        return tier;
-    }
-
-    right
-        .budget_priority
-        .cmp(&left.budget_priority)
-        .then_with(|| left.unit_id.cmp(&right.unit_id))
 }
 
-fn bool_descending(value: bool) -> u8 {
-    u8::from(!value)
+fn priority(unit: &PreparedUnit, enforce_required: bool) -> AdmissionOrder<'_> {
+    admission_order(
+        enforce_required && unit.retention == Retention::Required,
+        unit.ignore_worldbook_budget,
+        unit.budget_tier,
+        i64::from(unit.budget_priority),
+        &unit.unit_id,
+    )
+}
+
+/// An unprojected unit always has its own charge.
+pub fn projections_covered<T>(projections: &[T], seen: impl FnMut(&T) -> bool) -> bool {
+    !projections.is_empty() && projections.iter().all(seen)
 }
 
 #[cfg(test)]
@@ -973,6 +993,71 @@ mod tests {
         assert!(result.trace.iter().any(|entry| {
             entry.unit_id == "wi:duplicate" && entry.reason == "projected_units_already_injected"
         }));
+    }
+
+    #[test]
+    fn only_retained_units_cover_all_exact_projections() {
+        let projected = |unit_id, tier, projections| {
+            let mut row = unit(unit_id, Some("book"), 0, Retention::Optional, tier);
+            row.unit_projections = projections;
+            row
+        };
+        let original = identity("projected");
+        let mut later_revision = original.clone();
+        later_revision.revision = "later".into();
+        let units = vec![
+            projected(
+                "wi:partial",
+                BudgetTier::Normal,
+                vec![original.clone(), later_revision.clone()],
+            ),
+            projected("wi:expensive", BudgetTier::High, vec![original.clone()]),
+            projected("wi:accept", BudgetTier::Normal, vec![original]),
+            projected("wi:duplicate", BudgetTier::Low, vec![later_revision]),
+        ];
+        let budget = AdmissionBudget {
+            worldbook_available_tokens: 2,
+            ..costs(&units, &[1, 3, 1, 1])
+        };
+        let result = admit_candidates(
+            &candidates(units),
+            &budget,
+            &WorldInfoPolicy::default(),
+            &BTreeMap::new(),
+            AdmissionMode::InjectionAllowance,
+        )
+        .unwrap();
+
+        assert_eq!(result.selected_unit_ids, ["wi:partial", "wi:accept"]);
+        assert_eq!(
+            result
+                .emissions
+                .iter()
+                .map(|emission| emission.emission_id.as_str())
+                .collect::<Vec<_>>(),
+            ["e:wi:partial", "e:wi:accept"],
+        );
+        assert_eq!(
+            result
+                .trace
+                .iter()
+                .map(|row| (
+                    row.unit_id.as_str(),
+                    row.reason.as_str(),
+                    row.source_resource_id.as_deref(),
+                ))
+                .collect::<Vec<_>>(),
+            [
+                ("wi:expensive", "world_info_budget_exceeded", Some("book")),
+                ("wi:accept", "world_info_budget_admitted", Some("book")),
+                ("wi:partial", "world_info_budget_admitted", Some("book")),
+                (
+                    "wi:duplicate",
+                    "projected_units_already_injected",
+                    Some("book")
+                ),
+            ],
+        );
     }
 
     #[test]

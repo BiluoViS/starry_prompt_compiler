@@ -240,6 +240,23 @@ fn handle_resolve(request: &str) -> String {
     }))
 }
 
+fn handle_fixed_edition(request: &str) -> String {
+    let Ok(input) = serde_json::from_str(request) else {
+        return error_envelope("invalid_input", "invalid fixed edition request");
+    };
+    match starry_prompt_compiler::template::fixed::compile(input) {
+        Ok(result) => ok_envelope(&result),
+        Err(_) => error_envelope("invalid_input", "fixed edition compilation failed"),
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn starry_prompt_compiler_compile_fixed_edition(
+    request_json: *const c_char,
+) -> *mut c_char {
+    run_ffi(request_json, handle_fixed_edition)
+}
+
 fn handle_expand_macros(request: &str) -> String {
     let request: ExpandMacrosRequest = match serde_json::from_str(request) {
         Ok(request) => request,
@@ -602,5 +619,61 @@ mod tests {
         let response: Value = serde_json::from_str(&response).unwrap();
         assert_eq!(response["ok"], true);
         assert_eq!(response["result"]["texts"][0], "123-abc");
+    }
+
+    fn text(pointer: *mut c_char) -> String {
+        assert!(!pointer.is_null());
+        let value = unsafe { CStr::from_ptr(pointer) }
+            .to_str()
+            .unwrap()
+            .to_owned();
+        unsafe { starry_prompt_compiler_free(pointer) };
+        value
+    }
+
+    fn envelope(pointer: *mut c_char) -> Value {
+        serde_json::from_str(&text(pointer)).unwrap()
+    }
+
+    #[test]
+    fn null_pointer_returns_structured_error() {
+        let value = envelope(starry_prompt_compiler_compile(std::ptr::null()));
+        assert_eq!(value["ok"], false);
+        assert_eq!(value["error"]["code"], "invalid_input");
+    }
+
+    #[test]
+    fn invalid_utf8_returns_structured_error() {
+        let bytes = [0xffu8, 0xfe, 0xfd, 0x00];
+        let value = envelope(starry_prompt_compiler_compile(bytes.as_ptr().cast()));
+        assert_eq!(value["ok"], false);
+        assert_eq!(value["error"]["code"], "invalid_input");
+    }
+
+    #[test]
+    fn panic_is_caught_as_stable_envelope() {
+        fn panic_handler(_: &str) -> String {
+            panic!("test panic")
+        }
+        let request = CString::new("{}").unwrap();
+        let pointer = run_ffi(request.as_ptr(), panic_handler);
+        let value = envelope(pointer);
+        assert_eq!(value["ok"], false);
+        assert_eq!(value["error"]["code"], "panic");
+    }
+
+    #[test]
+    fn free_accepts_null_and_repeated_calls_stay_well_formed() {
+        unsafe { starry_prompt_compiler_free(std::ptr::null_mut()) };
+        for _ in 0..64 {
+            let built = text(starry_prompt_compiler_build_id());
+            assert_eq!(built.len(), 16);
+            let meta = envelope(starry_prompt_compiler_metadata());
+            assert_eq!(meta["ffi_abi_version"], FFI_ABI_VERSION);
+            let invalid = envelope(starry_prompt_compiler_compile(
+                CString::new("not json").unwrap().as_ptr(),
+            ));
+            assert_eq!(invalid["error"]["code"], "invalid_input");
+        }
     }
 }

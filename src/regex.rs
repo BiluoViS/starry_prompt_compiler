@@ -100,6 +100,13 @@ struct Pattern {
     unicode: bool,
 }
 
+#[derive(Clone, Copy)]
+enum Mode {
+    Preview,
+    Apply,
+    Fixed { global: bool },
+}
+
 pub(crate) struct Engine {
     budget: Budget,
     replacement_work: usize,
@@ -125,7 +132,7 @@ pub fn preview(
     character: Option<&str>,
     user: Option<&str>,
 ) -> Result<Preview, Error> {
-    Engine::default().replace(rule, text, Names { character, user }, true)
+    Engine::default().replace(rule, text, Names { character, user }, Mode::Preview)
 }
 
 /// Test a plain pattern or a `/pattern/flags` key against textual input.
@@ -254,7 +261,7 @@ impl Engine {
         ordered.sort_by_key(|rule| rule.order);
         let mut result = input.to_owned();
         for rule in ordered {
-            match self.replace(rule, &result, names, false) {
+            match self.replace(rule, &result, names, Mode::Apply) {
                 Ok(output) => result = output.text,
                 Err(Error::InvalidInput("regex_syntax")) => diagnose(&rule.id),
                 Err(error) => return Err(error),
@@ -263,15 +270,36 @@ impl Engine {
         Ok(result)
     }
 
+    pub(crate) fn fixed_replace(
+        &mut self,
+        rule: &Rule,
+        text: &str,
+        global: bool,
+    ) -> Result<String, Error> {
+        self.replace(
+            rule,
+            text,
+            Names {
+                character: None,
+                user: None,
+            },
+            Mode::Fixed { global },
+        )
+        .map(|p| p.text)
+    }
+
     fn replace(
         &mut self,
         rule: &Rule,
         text: &str,
         names: Names<'_>,
-        include_matches: bool,
+        mode: Mode,
     ) -> Result<Preview, Error> {
         check_input(text)?;
-        if rule.disabled || rule.pattern.is_empty() || text.is_empty() {
+        if rule.disabled
+            || rule.pattern.is_empty()
+            || (text.is_empty() && !matches!(mode, Mode::Fixed { .. }))
+        {
             return Ok(Preview {
                 text: text.into(),
                 matches: vec![],
@@ -331,11 +359,14 @@ impl Engine {
                 .map(|span| span.map(|span| &utf16[span.start()..span.end()]))
                 .collect();
             append(&mut output, utf16[previous_end..start].iter().copied())?;
-            let replacement =
-                replacement(rule, &groups, program, names, &mut self.replacement_work)?;
+            let replacement = if matches!(mode, Mode::Fixed { .. }) {
+                fixed_replacement(&rule.replacement, &groups, &mut self.replacement_work)?
+            } else {
+                replacement(rule, &groups, program, names, &mut self.replacement_work)?
+            };
             append(&mut output, replacement)?;
             previous_end = end;
-            if include_matches {
+            if matches!(mode, Mode::Preview) {
                 preview_capture_units = preview_capture_units.saturating_add(
                     groups
                         .iter()
@@ -353,6 +384,9 @@ impl Engine {
                         .map(|value| value.map(String::from_utf16_lossy))
                         .collect(),
                 });
+            }
+            if matches!(mode, Mode::Fixed { global: false }) {
+                break;
             }
             from = if start < end {
                 end
@@ -483,6 +517,57 @@ fn replace_units(
         }
     }
     Ok(output)
+}
+
+// Fixed presets use String.replace tokens. Consume tokens once: captured text
+// (including a literal "$1" or a macro) must never become another token.
+fn fixed_replacement(
+    source: &str,
+    captures: &[Option<&[u16]>],
+    work: &mut usize,
+) -> Result<Vec<u16>, Error> {
+    charge(work, source.len())?;
+    let mut out = Vec::new();
+    let mut rest = source;
+    while !rest.is_empty() {
+        if rest
+            .get(..9)
+            .is_some_and(|p| p.eq_ignore_ascii_case("{{match}}"))
+        {
+            append(&mut out, captures[0].unwrap_or_default().iter().copied())?;
+            rest = &rest[9..];
+            continue;
+        }
+        if let Some(tail) = rest.strip_prefix('$') {
+            if let Some(next) = tail.strip_prefix('$') {
+                out.push(b'$' as u16);
+                rest = next;
+                continue;
+            }
+            if let Some(next) = tail.strip_prefix('&') {
+                append(&mut out, captures[0].unwrap_or_default().iter().copied())?;
+                rest = next;
+                continue;
+            }
+            let digits = tail.bytes().take(2).take_while(u8::is_ascii_digit).count();
+            if let Some((n, index)) = (1..=digits).rev().find_map(|n| {
+                let index = tail[..n].parse::<usize>().ok()?;
+                (index > 0 && index < captures.len()).then_some((n, index))
+            }) {
+                append(
+                    &mut out,
+                    captures[index].unwrap_or_default().iter().copied(),
+                )?;
+                rest = &tail[n..];
+                continue;
+            }
+        }
+        let ch = rest.chars().next().expect("nonempty source");
+        append(&mut out, ch.encode_utf16(&mut [0; 2]).iter().copied())?;
+        rest = &rest[ch.len_utf8()..];
+    }
+    charge(work, out.len())?;
+    Ok(out)
 }
 
 fn replacement(

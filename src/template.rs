@@ -1,5 +1,6 @@
 //! Expand authored template units against one explicit turn environment.
 
+pub mod fixed;
 mod syntax;
 mod variables;
 
@@ -156,6 +157,15 @@ impl<'a> TemplateState<'a> {
     /// original prompt, and variable values cannot introduce template syntax.
     /// An error leaves the turn's variables and draw cursor unchanged.
     pub fn expand(&mut self, text: &str, context: &TemplateContext) -> Result<String, Error> {
+        self.expand_with_fields(text, context, None)
+    }
+
+    fn expand_with_fields(
+        &mut self,
+        text: &str,
+        context: &TemplateContext,
+        fields: Option<&BTreeMap<String, String>>,
+    ) -> Result<String, Error> {
         if text.len() > MAX_INPUT_BYTES {
             return Err(Error::Limit("template input bytes"));
         }
@@ -163,6 +173,7 @@ impl<'a> TemplateState<'a> {
             return Ok(text.to_owned());
         }
         let mut evaluation = Evaluation {
+            fields,
             context,
             time: self.time,
             random: self.random,
@@ -182,6 +193,9 @@ impl<'a> TemplateState<'a> {
                 text = next;
                 macros = text.macros()?;
             }
+        }
+        if fields.is_some() && !macros.is_empty() {
+            return Err(Error::InvalidInput("unsupported fixed macro"));
         }
         let Evaluation {
             variables, random, ..
@@ -305,6 +319,7 @@ const MACRO_PASSES: &[Pass] = &[
 ];
 
 struct Evaluation<'a, 'random> {
+    fields: Option<&'a BTreeMap<String, String>>,
     context: &'a TemplateContext,
     time: &'a TemplateTime,
     random: Random<'random>,
@@ -352,6 +367,12 @@ impl<'a> Evaluation<'a, '_> {
     }
 
     fn replace(&mut self, body: Body<'_>, pass: Pass) -> Result<Option<Replacement<'a>>, Error> {
+        if matches!(pass, Pass::CardIdentity)
+            && let Some(fields) = self.fields
+            && let Some(value) = fields.get(&body.as_str().trim().to_ascii_lowercase())
+        {
+            return Ok(Some(Replacement::Literal(value)));
+        }
         let Some((name, args)) = body.command() else {
             return Ok(None);
         };
@@ -429,6 +450,22 @@ impl<'a> Evaluation<'a, '_> {
                 };
                 if subject.has_syntax(':') || subject.has_active_macro() || then.has_stray_close() {
                     return Ok(None);
+                }
+                if let Some(fields) = self.fields {
+                    let key = subject.as_str().trim().to_ascii_lowercase();
+                    let value = fields
+                        .get(&key)
+                        .ok_or(Error::InvalidInput("unsupported fixed condition"))?
+                        .trim();
+                    let truth =
+                        !value.is_empty() && value != "0" && !value.eq_ignore_ascii_case("false");
+                    return Ok(Some(match then.split() {
+                        Some((yes, no)) => {
+                            Replacement::Source(if truth { yes } else { no }.range())
+                        }
+                        None if truth => Replacement::Source(then.range()),
+                        None => Replacement::Literal(""),
+                    }));
                 }
                 // The Dart simple-if pass consumes the entire then tail,
                 // including any ::else text, before the if-else pass can run.

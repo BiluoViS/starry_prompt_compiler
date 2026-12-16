@@ -2,12 +2,25 @@
   "source_revision": "pre-rust-only",
   "source_commit": "67e8ae51deb9b422809c36b20a870dcce4917144",
   "source_test": "test/required_projection_fixture_test.dart",
+  "source_generator": "tests/fixtures/admission_parity/generate_edge_cases.dart",
+  "domain_entities_commit": "b54a69f",
   "comparison": [
     "selected_unit_ids",
-    "emission_ids",
-    "admission_trace"
+    "emissions",
+    "unit_costs",
+    "admission_trace",
+    "candidate_digest",
+    "budget_snapshot_digest",
+    "costs_digest",
+    "error_code"
+  ],
+  "fixtures": [
+    "required_projection_admission_v1.json",
+    "edge_cases_v1.json"
   ],
   "regression_tests": [
+    "tests/admission_parity.rs::replays_dart_required_projection_admission",
+    "tests/admission_parity.rs::replays_dart_edge_case_goldens",
     "tests/knowledge.rs::cross_book_cascade_uses_each_books_depth_and_preserves_entry_identity",
     "tests/knowledge.rs::bm25_statistics_span_all_eligible_documents_and_use_utf16_lengths",
     "tests/regex.rs::preserves_asset_flags_group_expansion_and_name_substitution",
