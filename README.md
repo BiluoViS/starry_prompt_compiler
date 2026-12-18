@@ -37,6 +37,7 @@ Exports:
 
 - `starry_prompt_compiler_resolve`
 - `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_compile_fixed_edition`
 - `starry_prompt_compiler_prepare`
 - `starry_prompt_compiler_match`
 - `starry_prompt_compiler_admit`
@@ -56,7 +57,7 @@ Rust allocates every response string; the caller owns it and must pass the origi
 ## Consumers
 
 - `starry_injection_service` loads the shared library through `dart:ffi` and keeps HTTP, asset codecs and response shaping in Dart.
-- The old Dart package remains available at the `pre-rust-only` tag for the DSH transition; the main branch does not maintain it.
+- The DSH plugin sends fixed editions to the paired Workspace Host. The Host uses the injection service and its verified native library; the plugin does not bundle a compiler.
 - Native consumers pin a reviewed Cargo revision and verify `BUILD_ID`.
 
 ## License

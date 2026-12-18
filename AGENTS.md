@@ -2,8 +2,8 @@
 
 Starry 的领域提示词编译核心。本仓是纯 Rust 仓：根 Cargo 包服务原生执行链，
 `ffi/` 提供 JSON 进、JSON 出的 C ABI，供 Dart 注入服务调用。本仓不包含
-`pubspec.yaml`、Dart `lib/` 或 Dart 测试；旧 Dart 包只保留在 `pre-rust-only`
-tag，供 DSH 过渡。
+`pubspec.yaml`、Dart `lib/` 或 Dart 测试。DSH 固定版角色由已配对的
+Workspace Host 通过注入服务调用编译器。
 
 ## 架构边界
 
@@ -39,5 +39,5 @@ stable 工具链构建，但不得修改 `rust-version`/MSRV 契约。
 ## 禁止事项
 
 - 不恢复 Dart 领域编译器、Dart 装配 API 或旧 `starry_prompt_standalone.dart`。
-- 不在主分支维护 Dart 包；DSH 过渡只 pin `pre-rust-only` tag。
+- DSH 插件不随包分发编译器；配对或编译失败必须拒绝固定角色回合。
 - 不在应用内复制编译器匹配、预算或正则实现。

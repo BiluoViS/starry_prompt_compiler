@@ -37,6 +37,7 @@ cargo fmt --all --check
 
 - `starry_prompt_compiler_resolve`
 - `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_compile_fixed_edition`
 - `starry_prompt_compiler_prepare`
 - `starry_prompt_compiler_match`
 - `starry_prompt_compiler_admit`
@@ -58,7 +59,7 @@ cargo fmt --all --check
 ## 调用方
 
 - `starry_injection_service` 通过 `dart:ffi` 加载动态库，HTTP、资产 codec 和响应整形仍留在 Dart。
-- 旧 Dart 包保留在 `pre-rust-only` tag，供 DSH 过渡；主分支不再维护。
+- DSH 插件将固定版角色交给已配对的 Workspace Host，由注入服务调用校验通过的原生库；插件不随包分发编译器。
 - 原生调用方固定经审阅的 Cargo revision，并校验 `BUILD_ID`。
 
 ## 许可证
