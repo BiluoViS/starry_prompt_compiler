@@ -1,3 +1,6 @@
+# Rust / Cargo generated output (Cargo.lock remains tracked).
+/target/
+
 # Dart / pub
 .dart_tool/
 .packages

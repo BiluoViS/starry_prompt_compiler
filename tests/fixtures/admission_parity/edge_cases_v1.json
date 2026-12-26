@@ -1,0 +1,2962 @@
+{
+  "schema_version": 1,
+  "source_revision": "pre-rust-only",
+  "source_commit": "67e8ae51deb9b422809c36b20a870dcce4917144",
+  "domain_entities_commit": "b54a69f",
+  "generator": "tool/generate_admission_parity.dart",
+  "comparison": [
+    "selected_unit_ids",
+    "emissions",
+    "unit_costs",
+    "admission_trace",
+    "candidate_digest",
+    "budget_snapshot_digest",
+    "costs_digest",
+    "error_code"
+  ],
+  "cases": [
+    {
+      "name": "no_policy_all_optional_fit",
+      "description": "policy disabled; optional units fit global allowance",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "a",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "budget_priority": 5,
+              "source_order": 0
+            },
+            {
+              "unit_id": "b",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "budget_priority": 1,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-a",
+              "unit_id": "a",
+              "placement": "before_history",
+              "sequence": 1
+            },
+            {
+              "emission_id": "e-b",
+              "unit_id": "b",
+              "placement": "before_history",
+              "sequence": 2
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "82e6047c2c796fba",
+          "budget_snapshot_digest": "budget-no_policy_all_optional_fit",
+          "layout_history_digest": "layout-no_policy_all_optional_fit",
+          "input_limit": 40,
+          "worldbook_available_tokens": 20,
+          "emission_costs": {
+            "e-sys": 9,
+            "e-a": 3,
+            "e-b": 4
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 9,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "be4dfb90deac5edc"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "82e6047c2c796fba",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "a",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 5,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "b",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 1,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-a",
+              "unit_id": "a"
+            },
+            {
+              "emission_id": "e-b",
+              "unit_id": "b"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "82e6047c2c796fba",
+          "budget_snapshot_digest": "budget-no_policy_all_optional_fit",
+          "layout_history_digest": "layout-no_policy_all_optional_fit",
+          "input_limit": 40,
+          "worldbook_available_tokens": 20,
+          "emission_costs": {
+            "e-sys": 9,
+            "e-a": 3,
+            "e-b": 4
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 9,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "82e6047c2c796fba",
+        "budget_snapshot_digest": "budget-no_policy_all_optional_fit",
+        "costs_digest": "be4dfb90deac5edc",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "sys",
+          "a",
+          "b"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-sys",
+            "unit_id": "sys",
+            "placement": "before_history",
+            "sequence": 0
+          },
+          {
+            "emission_id": "e-a",
+            "unit_id": "a",
+            "placement": "before_history",
+            "sequence": 1
+          },
+          {
+            "emission_id": "e-b",
+            "unit_id": "b",
+            "placement": "before_history",
+            "sequence": 2
+          }
+        ],
+        "unit_costs": {
+          "sys": 9,
+          "a": 3,
+          "b": 4
+        },
+        "trace": [
+          {
+            "unit_id": "a",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "b",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero_worldbook_budget_drops_optional",
+      "description": "worldbook allowance 0 admits no optional lore",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "optional",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-opt",
+              "unit_id": "optional",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "5f898e25fd22753b",
+          "budget_snapshot_digest": "budget-zero_worldbook_budget_drops_optional",
+          "layout_history_digest": "layout-zero_worldbook_budget_drops_optional",
+          "input_limit": 20,
+          "worldbook_available_tokens": 0,
+          "emission_costs": {
+            "e-sys": 9,
+            "e-opt": 1
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 9,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "12b29543131a80aa"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "5f898e25fd22753b",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "optional",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-opt",
+              "unit_id": "optional"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "5f898e25fd22753b",
+          "budget_snapshot_digest": "budget-zero_worldbook_budget_drops_optional",
+          "layout_history_digest": "layout-zero_worldbook_budget_drops_optional",
+          "input_limit": 20,
+          "worldbook_available_tokens": 0,
+          "emission_costs": {
+            "e-sys": 9,
+            "e-opt": 1
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 9,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "5f898e25fd22753b",
+        "budget_snapshot_digest": "budget-zero_worldbook_budget_drops_optional",
+        "costs_digest": "12b29543131a80aa",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "sys"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-sys",
+            "unit_id": "sys",
+            "placement": "before_history",
+            "sequence": 0
+          }
+        ],
+        "unit_costs": {
+          "sys": 9,
+          "optional": 1
+        },
+        "trace": [
+          {
+            "unit_id": "optional",
+            "stage": "budget",
+            "reason": "world_info_budget_exceeded",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "required_worldbook_overflow",
+      "description": "required worldbook unit exceeds global allowance",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "required-lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "required",
+              "budget_tier": "mandatory",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-required",
+              "unit_id": "required-lore",
+              "placement": "before_history",
+              "sequence": 0
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "06e56e2c58559a1c",
+          "budget_snapshot_digest": "budget-required_worldbook_overflow",
+          "layout_history_digest": "layout-required_worldbook_overflow",
+          "input_limit": 50,
+          "worldbook_available_tokens": 5,
+          "emission_costs": {
+            "e-required": 12
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "8851b23451e1e6e1"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "06e56e2c58559a1c",
+          "units": [
+            {
+              "unit_id": "required-lore",
+              "source_resource_id": "north-guide",
+              "retention": "required",
+              "budget_tier": "mandatory",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-required",
+              "unit_id": "required-lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "06e56e2c58559a1c",
+          "budget_snapshot_digest": "budget-required_worldbook_overflow",
+          "layout_history_digest": "layout-required_worldbook_overflow",
+          "input_limit": 50,
+          "worldbook_available_tokens": 5,
+          "emission_costs": {
+            "e-required": 12
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": false,
+        "code": "context_limit",
+        "trace": [
+          {
+            "unit_id": "required-lore",
+            "stage": "preBudgetAdmission",
+            "decision": "dropMandatoryOverflow",
+            "reason": "required_world_info_budget_exceeded"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ignore_budget_bypasses_sublimits",
+      "description": "ignoreBudget bypasses policy cap and book limit",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "exempt",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": true,
+              "injection_order": 0,
+              "budget_priority": 5,
+              "source_order": 0
+            },
+            {
+              "unit_id": "blocked",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-exempt",
+              "unit_id": "exempt",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-blocked",
+              "unit_id": "blocked",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "4a062dbd99cf43c9",
+          "budget_snapshot_digest": "budget-ignore_budget_bypasses_sublimits",
+          "layout_history_digest": "layout-ignore_budget_bypasses_sublimits",
+          "input_limit": 100,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-exempt": 5,
+            "e-blocked": 2
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "93f7c6bd872514a9"
+        },
+        "policy": {
+          "enabled": true,
+          "percent": 0.1,
+          "cap_tokens": 2,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {
+          "north-guide": 1
+        },
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "4a062dbd99cf43c9",
+          "units": [
+            {
+              "unit_id": "exempt",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": true,
+              "budget_priority": 5,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "blocked",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-exempt",
+              "unit_id": "exempt"
+            },
+            {
+              "emission_id": "e-blocked",
+              "unit_id": "blocked"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "4a062dbd99cf43c9",
+          "budget_snapshot_digest": "budget-ignore_budget_bypasses_sublimits",
+          "layout_history_digest": "layout-ignore_budget_bypasses_sublimits",
+          "input_limit": 100,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-exempt": 5,
+            "e-blocked": 2
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": true,
+          "percent": 0.1,
+          "cap_tokens": 2,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {
+          "north-guide": 1
+        },
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "4a062dbd99cf43c9",
+        "budget_snapshot_digest": "budget-ignore_budget_bypasses_sublimits",
+        "costs_digest": "93f7c6bd872514a9",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "exempt"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-exempt",
+            "unit_id": "exempt",
+            "placement": "before_history",
+            "sequence": 0
+          }
+        ],
+        "unit_costs": {
+          "exempt": 5,
+          "blocked": 2
+        },
+        "trace": [
+          {
+            "unit_id": "exempt",
+            "stage": "budget",
+            "reason": "world_info_ignore_subbudget",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "blocked",
+            "stage": "budget",
+            "reason": "world_info_budget_exceeded",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "per_book_token_budgets",
+      "description": "book limits reject only their own units",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            },
+            {
+              "key": "east-guide-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "east-guide",
+              "revision": "1",
+              "content_hash": "east-guide-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "n1",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "n2",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "e1",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "east-guide",
+              "source_snapshot_key": "east-guide-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "east-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-n1",
+              "unit_id": "n1",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-n2",
+              "unit_id": "n2",
+              "placement": "before_history",
+              "sequence": 1
+            },
+            {
+              "emission_id": "e-e1",
+              "unit_id": "e1",
+              "placement": "before_history",
+              "sequence": 2
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "471cba816decd03f",
+          "budget_snapshot_digest": "budget-per_book_token_budgets",
+          "layout_history_digest": "layout-per_book_token_budgets",
+          "input_limit": 100,
+          "worldbook_available_tokens": 100,
+          "emission_costs": {
+            "e-n1": 6,
+            "e-n2": 5,
+            "e-e1": 10
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "8f44d785edbbf0b1"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {
+          "north-guide": 5,
+          "east-guide": 10
+        },
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "471cba816decd03f",
+          "units": [
+            {
+              "unit_id": "n1",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "n2",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "e1",
+              "source_resource_id": "east-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "east-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-n1",
+              "unit_id": "n1"
+            },
+            {
+              "emission_id": "e-n2",
+              "unit_id": "n2"
+            },
+            {
+              "emission_id": "e-e1",
+              "unit_id": "e1"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "471cba816decd03f",
+          "budget_snapshot_digest": "budget-per_book_token_budgets",
+          "layout_history_digest": "layout-per_book_token_budgets",
+          "input_limit": 100,
+          "worldbook_available_tokens": 100,
+          "emission_costs": {
+            "e-n1": 6,
+            "e-n2": 5,
+            "e-e1": 10
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {
+          "north-guide": 5,
+          "east-guide": 10
+        },
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "471cba816decd03f",
+        "budget_snapshot_digest": "budget-per_book_token_budgets",
+        "costs_digest": "8f44d785edbbf0b1",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "n2",
+          "e1"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-n2",
+            "unit_id": "n2",
+            "placement": "before_history",
+            "sequence": 1
+          },
+          {
+            "emission_id": "e-e1",
+            "unit_id": "e1",
+            "placement": "before_history",
+            "sequence": 2
+          }
+        ],
+        "unit_costs": {
+          "n1": 6,
+          "n2": 5,
+          "e1": 10
+        },
+        "trace": [
+          {
+            "unit_id": "e1",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "east-guide"
+          },
+          {
+            "unit_id": "n1",
+            "stage": "budget",
+            "reason": "world_info_budget_exceeded",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "n2",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate_projection_dedup",
+      "description": "already injected projection suppresses duplicate unit trace",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "intro",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "unit_projections": [
+                {
+                  "asset_id": "shared-card",
+                  "revision": "fixed-revision",
+                  "unit_id": "shared-lore",
+                  "scope": "character"
+                }
+              ],
+              "source_order": 0
+            },
+            {
+              "unit_id": "dup",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "unit_projections": [
+                {
+                  "asset_id": "shared-card",
+                  "revision": "fixed-revision",
+                  "unit_id": "shared-lore",
+                  "scope": "character"
+                }
+              ],
+              "source_order": 0
+            },
+            {
+              "unit_id": "other",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-intro",
+              "unit_id": "intro",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-dup",
+              "unit_id": "dup",
+              "placement": "before_history",
+              "sequence": 1
+            },
+            {
+              "emission_id": "e-other",
+              "unit_id": "other",
+              "placement": "before_history",
+              "sequence": 2
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "0daa92e215038c79",
+          "budget_snapshot_digest": "budget-duplicate_projection_dedup",
+          "layout_history_digest": "layout-duplicate_projection_dedup",
+          "input_limit": 40,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-intro": 3,
+            "e-dup": 2,
+            "e-other": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "intro"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 3,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "00fb2360440145e1"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0daa92e215038c79",
+          "units": [
+            {
+              "unit_id": "intro",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": [
+                {
+                  "asset_id": "shared-card",
+                  "revision": "fixed-revision",
+                  "unit_id": "shared-lore",
+                  "scope": "character"
+                }
+              ]
+            },
+            {
+              "unit_id": "dup",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": [
+                {
+                  "asset_id": "shared-card",
+                  "revision": "fixed-revision",
+                  "unit_id": "shared-lore",
+                  "scope": "character"
+                }
+              ]
+            },
+            {
+              "unit_id": "other",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-intro",
+              "unit_id": "intro"
+            },
+            {
+              "emission_id": "e-dup",
+              "unit_id": "dup"
+            },
+            {
+              "emission_id": "e-other",
+              "unit_id": "other"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "0daa92e215038c79",
+          "budget_snapshot_digest": "budget-duplicate_projection_dedup",
+          "layout_history_digest": "layout-duplicate_projection_dedup",
+          "input_limit": 40,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-intro": 3,
+            "e-dup": 2,
+            "e-other": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "intro"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 3,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "0daa92e215038c79",
+        "budget_snapshot_digest": "budget-duplicate_projection_dedup",
+        "costs_digest": "00fb2360440145e1",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "intro",
+          "other"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-intro",
+            "unit_id": "intro",
+            "placement": "before_history",
+            "sequence": 0
+          },
+          {
+            "emission_id": "e-other",
+            "unit_id": "other",
+            "placement": "before_history",
+            "sequence": 2
+          }
+        ],
+        "unit_costs": {
+          "intro": 3,
+          "dup": 2,
+          "other": 2
+        },
+        "trace": [
+          {
+            "unit_id": "dup",
+            "stage": "deduplication",
+            "reason": "projected_units_already_injected",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "other",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "same_tier_priority_tie_breaks_by_unit_id",
+      "description": "stable unitId tie-break after priority ties",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "c",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "budget_priority": 5,
+              "source_order": 0
+            },
+            {
+              "unit_id": "a",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "budget_priority": 5,
+              "source_order": 0
+            },
+            {
+              "unit_id": "b",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "budget_priority": 5,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-c",
+              "unit_id": "c",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-a",
+              "unit_id": "a",
+              "placement": "before_history",
+              "sequence": 1
+            },
+            {
+              "emission_id": "e-b",
+              "unit_id": "b",
+              "placement": "before_history",
+              "sequence": 2
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "5e44c9b7d3905000",
+          "budget_snapshot_digest": "budget-same_tier_priority_tie_breaks_by_unit_id",
+          "layout_history_digest": "layout-same_tier_priority_tie_breaks_by_unit_id",
+          "input_limit": 40,
+          "worldbook_available_tokens": 4,
+          "emission_costs": {
+            "e-c": 2,
+            "e-a": 2,
+            "e-b": 2
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "929256b38b3734fb"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "5e44c9b7d3905000",
+          "units": [
+            {
+              "unit_id": "c",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 5,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "a",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 5,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "b",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 5,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-c",
+              "unit_id": "c"
+            },
+            {
+              "emission_id": "e-a",
+              "unit_id": "a"
+            },
+            {
+              "emission_id": "e-b",
+              "unit_id": "b"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "5e44c9b7d3905000",
+          "budget_snapshot_digest": "budget-same_tier_priority_tie_breaks_by_unit_id",
+          "layout_history_digest": "layout-same_tier_priority_tie_breaks_by_unit_id",
+          "input_limit": 40,
+          "worldbook_available_tokens": 4,
+          "emission_costs": {
+            "e-c": 2,
+            "e-a": 2,
+            "e-b": 2
+          },
+          "admitted_non_worldbook_unit_ids": [],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 0,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "5e44c9b7d3905000",
+        "budget_snapshot_digest": "budget-same_tier_priority_tie_breaks_by_unit_id",
+        "costs_digest": "929256b38b3734fb",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "a",
+          "b"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-a",
+            "unit_id": "a",
+            "placement": "before_history",
+            "sequence": 1
+          },
+          {
+            "emission_id": "e-b",
+            "unit_id": "b",
+            "placement": "before_history",
+            "sequence": 2
+          }
+        ],
+        "unit_costs": {
+          "c": 2,
+          "a": 2,
+          "b": 2
+        },
+        "trace": [
+          {
+            "unit_id": "a",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "b",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          },
+          {
+            "unit_id": "c",
+            "stage": "budget",
+            "reason": "world_info_budget_exceeded",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "non_worldbook_cost_matches",
+      "description": "admitted non-worldbook emission cost equals prompt cost",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-non_worldbook_cost_matches",
+          "layout_history_digest": "layout-non_worldbook_cost_matches",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "05fe2be738a068f4"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0b5d45a39b73d742",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-non_worldbook_cost_matches",
+          "layout_history_digest": "layout-non_worldbook_cost_matches",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "0b5d45a39b73d742",
+        "budget_snapshot_digest": "budget-non_worldbook_cost_matches",
+        "costs_digest": "05fe2be738a068f4",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "sys",
+          "lore"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-sys",
+            "unit_id": "sys",
+            "placement": "before_history",
+            "sequence": 0
+          },
+          {
+            "emission_id": "e-lore",
+            "unit_id": "lore",
+            "placement": "before_history",
+            "sequence": 1
+          }
+        ],
+        "unit_costs": {
+          "sys": 7,
+          "lore": 2
+        },
+        "trace": [
+          {
+            "unit_id": "lore",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "non_worldbook_cost_mismatch",
+      "description": "declared non-worldbook cost differs from emission vector",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-non_worldbook_cost_mismatch",
+          "layout_history_digest": "layout-non_worldbook_cost_mismatch",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 8,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "f32b9212cb5ced45"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0b5d45a39b73d742",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-non_worldbook_cost_mismatch",
+          "layout_history_digest": "layout-non_worldbook_cost_mismatch",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 8,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": false,
+        "code": "prompt_plan.non_worldbook_cost_mismatch"
+      }
+    },
+    {
+      "name": "missing_emission_cost",
+      "description": "cost vector does not cover all emissions",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-missing_emission_cost",
+          "layout_history_digest": "layout-missing_emission_cost",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "6b7a116359b6d8cc"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0b5d45a39b73d742",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-missing_emission_cost",
+          "layout_history_digest": "layout-missing_emission_cost",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": false,
+        "code": "prompt_plan.incomplete_cost_vector"
+      }
+    },
+    {
+      "name": "stale_candidate_digest",
+      "description": "budget candidate digest differs from candidate set",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "stale-candidate-digest",
+          "budget_snapshot_digest": "budget-stale_candidate_digest",
+          "layout_history_digest": "layout-stale_candidate_digest",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "0f3f3045f8dc5234"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0b5d45a39b73d742",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "stale-candidate-digest",
+          "budget_snapshot_digest": "budget-stale_candidate_digest",
+          "layout_history_digest": "layout-stale_candidate_digest",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": false,
+        "code": "prompt_plan.context_snapshot_stale"
+      }
+    },
+    {
+      "name": "utf16_emoji_digest",
+      "description": "emoji and supplementary-plane text in canonical digest",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "system 😀",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "emoji-lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "𠀀 lore 😀",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-emoji",
+              "unit_id": "emoji-lore",
+              "placement": "after_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "d22dce4f1125c0cf",
+          "budget_snapshot_digest": "budget-utf16_emoji_digest",
+          "layout_history_digest": "layout-utf16_emoji_digest",
+          "input_limit": 32,
+          "worldbook_available_tokens": 12,
+          "emission_costs": {
+            "e-sys": 10,
+            "e-emoji": 6
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 10,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "4cbc9eff62c67a95"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "d22dce4f1125c0cf",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "emoji-lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-emoji",
+              "unit_id": "emoji-lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "d22dce4f1125c0cf",
+          "budget_snapshot_digest": "budget-utf16_emoji_digest",
+          "layout_history_digest": "layout-utf16_emoji_digest",
+          "input_limit": 32,
+          "worldbook_available_tokens": 12,
+          "emission_costs": {
+            "e-sys": 10,
+            "e-emoji": 6
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 10,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "required_context"
+      },
+      "expected": {
+        "ok": true,
+        "schema_digest": "fee59e958adbd408",
+        "candidate_digest": "d22dce4f1125c0cf",
+        "budget_snapshot_digest": "budget-utf16_emoji_digest",
+        "costs_digest": "4cbc9eff62c67a95",
+        "requires_compaction": false,
+        "selected_unit_ids": [
+          "sys",
+          "emoji-lore"
+        ],
+        "emissions": [
+          {
+            "emission_id": "e-sys",
+            "unit_id": "sys",
+            "placement": "before_history",
+            "sequence": 0
+          },
+          {
+            "emission_id": "e-emoji",
+            "unit_id": "emoji-lore",
+            "placement": "after_history",
+            "sequence": 1
+          }
+        ],
+        "unit_costs": {
+          "sys": 10,
+          "emoji-lore": 6
+        },
+        "trace": [
+          {
+            "unit_id": "emoji-lore",
+            "stage": "budget",
+            "reason": "world_info_budget_admitted",
+            "source_resource_id": "north-guide"
+          }
+        ]
+      }
+    },
+    {
+      "name": "injection_mode_rejects_non_worldbook_units",
+      "description": "injection allowance requires a worldbook-only set",
+      "input": {
+        "candidates": {
+          "schema_digest": "fee59e958adbd408",
+          "compiler_contract": "domain_prompt_v1",
+          "compilation_id": "parity-edge",
+          "source_snapshots": [
+            {
+              "key": "character-snapshot",
+              "locator": "library:characters",
+              "resource_id": "starry",
+              "revision": "7",
+              "content_hash": "character-hash"
+            },
+            {
+              "key": "worldbook-snapshot",
+              "locator": "library:worldbooks",
+              "resource_id": "north-guide",
+              "revision": "3",
+              "content_hash": "worldbook-hash"
+            },
+            {
+              "key": "profile-snapshot",
+              "locator": "library:profiles",
+              "resource_id": "concise",
+              "revision": "2",
+              "content_hash": "profile-hash"
+            }
+          ],
+          "input_snapshot": {
+            "canonical_input_digest": "input-fixture",
+            "scan_history_digest": "scan-fixture",
+            "variables_digest": "variables-fixture",
+            "environment_digest": "environment-fixture"
+          },
+          "speaker_ref": {
+            "kind": "character",
+            "resource_id": "starry",
+            "snapshot_key": "character-snapshot"
+          },
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_kind": "character_core",
+              "source_resource_id": "starry",
+              "source_snapshot_key": "character-snapshot",
+              "semantic_kind": "instruction",
+              "role": "system",
+              "expanded_text": "sys",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            },
+            {
+              "unit_id": "lore",
+              "source_kind": "world_info_entry",
+              "source_resource_id": "north-guide",
+              "source_snapshot_key": "worldbook-snapshot",
+              "semantic_kind": "knowledge",
+              "role": "user",
+              "expanded_text": "lore",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "injection_order": 0,
+              "source_order": 0
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys",
+              "placement": "before_history",
+              "sequence": 0
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore",
+              "placement": "before_history",
+              "sequence": 1
+            }
+          ],
+          "transformed_input": "带我去展馆。",
+          "history_transform_digest": "history-transform-fixture",
+          "trace": []
+        },
+        "admission": {
+          "schema_digest": "fee59e958adbd408",
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-injection_mode_rejects_non_worldbook_units",
+          "layout_history_digest": "layout-injection_mode_rejects_non_worldbook_units",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": [],
+          "costs_digest": "983fcbcb7942f196"
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "injection_allowance"
+      },
+      "rust": {
+        "candidates": {
+          "digest": "0b5d45a39b73d742",
+          "units": [
+            {
+              "unit_id": "sys",
+              "source_resource_id": "starry",
+              "retention": "required",
+              "budget_tier": "normal",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            },
+            {
+              "unit_id": "lore",
+              "source_resource_id": "north-guide",
+              "retention": "optional",
+              "budget_tier": "normal",
+              "worldbook_id": "north-guide",
+              "ignore_worldbook_budget": false,
+              "budget_priority": 0,
+              "unit_projections": []
+            }
+          ],
+          "emissions": [
+            {
+              "emission_id": "e-sys",
+              "unit_id": "sys"
+            },
+            {
+              "emission_id": "e-lore",
+              "unit_id": "lore"
+            }
+          ],
+          "trace": []
+        },
+        "budget": {
+          "candidate_digest": "0b5d45a39b73d742",
+          "budget_snapshot_digest": "budget-injection_mode_rejects_non_worldbook_units",
+          "layout_history_digest": "layout-injection_mode_rejects_non_worldbook_units",
+          "input_limit": 30,
+          "worldbook_available_tokens": 10,
+          "emission_costs": {
+            "e-sys": 7,
+            "e-lore": 2
+          },
+          "admitted_non_worldbook_unit_ids": [
+            "sys"
+          ],
+          "fixed_context_cost": 0,
+          "non_worldbook_prompt_cost": 7,
+          "protected_history_cost": 0,
+          "requires_compaction": false,
+          "trace": []
+        },
+        "policy": {
+          "enabled": false,
+          "percent": 1.0,
+          "cap_tokens": null,
+          "min_tokens": 0
+        },
+        "worldbook_token_budgets": {},
+        "mode": "injection_allowance"
+      },
+      "expected": {
+        "ok": false,
+        "code": "prompt_plan.injection_requires_worldbook_units"
+      }
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "admission": {
+    "admitted_non_worldbook_unit_ids": [
+      "char-core"
+    ],
+    "budget_snapshot_digest": "d18a827a32bd6a33",
+    "candidate_digest": "c5a444fec8679416",
+    "costs_digest": "a86737cfdf77639f",
+    "emission_costs": {
+      "duplicate-world-emission": 10,
+      "e-char": 9,
+      "e-world-1": 10,
+      "e-world-2": 10
+    },
+    "fixed_context_cost": 50,
+    "input_limit": 119,
+    "layout_history_digest": "projection-layout",
+    "non_worldbook_prompt_cost": 9,
+    "protected_history_cost": 40,
+    "requires_compaction": false,
+    "schema_digest": "fee59e958adbd408",
+    "trace": [],
+    "worldbook_available_tokens": 20
+  },
+  "budget_snapshot": {
+    "auto_trigger": 765,
+    "context_window": 1000,
+    "estimator_id": "starry_ascii4_unicode1_image16384_v1",
+    "input_limit": 119,
+    "protocol_margin": 50,
+    "provenance": {
+      "model_config_revision": "fixture",
+      "source": "profile"
+    },
+    "reserved_output": 100,
+    "soft_target": 612
+  },
+  "candidates": {
+    "compilation_id": "operation-fixture",
+    "compiler_contract": "domain_prompt_v1",
+    "emissions": [
+      {
+        "emission_id": "e-char",
+        "placement": "before_history",
+        "sequence": 0,
+        "unit_id": "char-core"
+      },
+      {
+        "depth": 2,
+        "emission_id": "e-world-1",
+        "outlet_name": "guide",
+        "placement": "at_depth",
+        "sequence": 1,
+        "unit_id": "world-entry"
+      },
+      {
+        "emission_id": "e-world-2",
+        "outlet_name": "guide",
+        "placement": "after_history",
+        "sequence": 2,
+        "unit_id": "world-entry"
+      },
+      {
+        "depth": 2,
+        "emission_id": "duplicate-world-emission",
+        "outlet_name": "guide",
+        "placement": "at_depth",
+        "sequence": 3,
+        "unit_id": "duplicate-world"
+      }
+    ],
+    "history_transform_digest": "history-transform-fixture",
+    "input_snapshot": {
+      "canonical_input_digest": "input-fixture",
+      "environment_digest": "environment-fixture",
+      "scan_history_digest": "scan-fixture",
+      "variables_digest": "variables-fixture"
+    },
+    "schema_digest": "fee59e958adbd408",
+    "source_snapshots": [
+      {
+        "content_hash": "character-hash",
+        "key": "character-snapshot",
+        "locator": "library:characters",
+        "resource_id": "starry",
+        "revision": "7"
+      },
+      {
+        "content_hash": "worldbook-hash",
+        "key": "worldbook-snapshot",
+        "locator": "library:worldbooks",
+        "resource_id": "north-guide",
+        "revision": "3"
+      },
+      {
+        "content_hash": "profile-hash",
+        "key": "profile-snapshot",
+        "locator": "library:profiles",
+        "resource_id": "concise",
+        "revision": "2"
+      }
+    ],
+    "speaker_ref": {
+      "kind": "character",
+      "resource_id": "starry",
+      "snapshot_key": "character-snapshot"
+    },
+    "trace": [],
+    "transformed_input": "带我去展馆。",
+    "units": [
+      {
+        "budget_tier": "mandatory",
+        "expanded_text": "你是星璃。",
+        "ignore_worldbook_budget": false,
+        "injection_order": 0,
+        "retention": "required",
+        "role": "system",
+        "semantic_kind": "identity",
+        "source_kind": "character_core",
+        "source_order": 0,
+        "source_resource_id": "starry",
+        "source_snapshot_key": "character-snapshot",
+        "unit_id": "char-core"
+      },
+      {
+        "budget_priority": 10,
+        "budget_tier": "normal",
+        "expanded_text": "展馆在北边。",
+        "ignore_worldbook_budget": false,
+        "injection_order": 10,
+        "retention": "required",
+        "role": "user",
+        "semantic_kind": "knowledge",
+        "source_kind": "world_info_entry",
+        "source_order": 1,
+        "source_resource_id": "north-guide",
+        "source_snapshot_key": "worldbook-snapshot",
+        "unit_id": "world-entry",
+        "unit_projections": [
+          {
+            "asset_id": "shared-card",
+            "revision": "fixed-revision",
+            "scope": "character",
+            "unit_id": "shared-lore"
+          }
+        ],
+        "worldbook_id": "north-guide"
+      },
+      {
+        "budget_tier": "normal",
+        "expanded_text": "展馆在北边。",
+        "ignore_worldbook_budget": false,
+        "injection_order": 10,
+        "retention": "required",
+        "role": "user",
+        "semantic_kind": "knowledge",
+        "source_kind": "world_info_entry",
+        "source_order": 1,
+        "source_resource_id": "north-guide",
+        "source_snapshot_key": "worldbook-snapshot",
+        "unit_id": "duplicate-world",
+        "unit_projections": [
+          {
+            "asset_id": "shared-card",
+            "revision": "fixed-revision",
+            "scope": "character",
+            "unit_id": "shared-lore"
+          }
+        ],
+        "worldbook_id": "north-guide"
+      }
+    ]
+  },
+  "plan": {
+    "schema_digest": "fee59e958adbd408",
+    "candidate_digest": "c5a444fec8679416",
+    "source_snapshots": [
+      {
+        "key": "character-snapshot",
+        "locator": "library:characters",
+        "resource_id": "starry",
+        "revision": "7",
+        "content_hash": "character-hash"
+      },
+      {
+        "key": "worldbook-snapshot",
+        "locator": "library:worldbooks",
+        "resource_id": "north-guide",
+        "revision": "3",
+        "content_hash": "worldbook-hash"
+      },
+      {
+        "key": "profile-snapshot",
+        "locator": "library:profiles",
+        "resource_id": "concise",
+        "revision": "2",
+        "content_hash": "profile-hash"
+      }
+    ],
+    "speaker_ref": {
+      "kind": "character",
+      "resource_id": "starry",
+      "snapshot_key": "character-snapshot"
+    },
+    "selected_units": [
+      {
+        "unit_id": "char-core",
+        "source_kind": "character_core",
+        "source_resource_id": "starry",
+        "source_snapshot_key": "character-snapshot",
+        "semantic_kind": "identity",
+        "role": "system",
+        "expanded_text": "你是星璃。",
+        "retention": "required",
+        "budget_tier": "mandatory",
+        "ignore_worldbook_budget": false,
+        "injection_order": 0,
+        "source_order": 0
+      },
+      {
+        "unit_id": "world-entry",
+        "source_kind": "world_info_entry",
+        "source_resource_id": "north-guide",
+        "source_snapshot_key": "worldbook-snapshot",
+        "semantic_kind": "knowledge",
+        "role": "user",
+        "expanded_text": "展馆在北边。",
+        "retention": "required",
+        "budget_tier": "normal",
+        "worldbook_id": "north-guide",
+        "ignore_worldbook_budget": false,
+        "injection_order": 10,
+        "budget_priority": 10,
+        "unit_projections": [
+          {
+            "asset_id": "shared-card",
+            "revision": "fixed-revision",
+            "unit_id": "shared-lore",
+            "scope": "character"
+          }
+        ],
+        "source_order": 1
+      }
+    ],
+    "emissions": [
+      {
+        "emission_id": "e-char",
+        "unit_id": "char-core",
+        "placement": "before_history",
+        "sequence": 0
+      },
+      {
+        "emission_id": "e-world-1",
+        "unit_id": "world-entry",
+        "placement": "at_depth",
+        "sequence": 1,
+        "depth": 2,
+        "outlet_name": "guide"
+      },
+      {
+        "emission_id": "e-world-2",
+        "unit_id": "world-entry",
+        "placement": "after_history",
+        "sequence": 2,
+        "outlet_name": "guide"
+      }
+    ],
+    "budget_snapshot_digest": "d18a827a32bd6a33",
+    "costs_digest": "a86737cfdf77639f",
+    "layout_history_digest": "projection-layout",
+    "requires_compaction": false,
+    "admission_trace": [
+      {
+        "unit_id": "world-entry",
+        "stage": "budget",
+        "reason": "required_world_info_admitted",
+        "source_resource_id": "north-guide"
+      },
+      {
+        "unit_id": "duplicate-world",
+        "stage": "deduplication",
+        "reason": "projected_units_already_injected",
+        "source_resource_id": "north-guide"
+      }
+    ]
+  }
+}
