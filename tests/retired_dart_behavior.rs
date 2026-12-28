@@ -223,3 +223,49 @@ fn matched_knowledge_wraps_the_author_note_and_works_without_note_text() {
             .all(|row| row.position == Position::BeforeHistory)
     );
 }
+
+// E02: the current overlay targets canonical source identities, independently
+// of presentation/block IDs; removing the old runner must not lose that path.
+#[test]
+fn resource_overlay_disables_only_the_matching_authored_source() {
+    let mut input = request();
+    let system = block("sys", "system_prompt", "You are Char.", 0);
+    let mut note = block("an", "custom", "Keep the tone light.", 1);
+    note["source"] = source("author-note-resource");
+    note["marker"] = json!("authorNote");
+    let independent = block("author-note-resource", "custom", "KEEP", 2);
+    input["blocks"] = json!([system, note, independent]);
+    let original = run(input.clone());
+    assert_eq!(
+        original
+            .units
+            .iter()
+            .map(|u| u.body.as_str())
+            .collect::<Vec<_>>(),
+        ["You are Char.", "Keep the tone light.", "KEEP"]
+    );
+    input["session_overlay"] = json!({"resource_ids": ["author-note-resource"]});
+    let filtered = run(input);
+    assert_eq!(
+        filtered
+            .emissions
+            .iter()
+            .map(|row| row.unit_id.as_str())
+            .collect::<Vec<_>>(),
+        ["sys", "author-note-resource"]
+    );
+    assert_eq!(
+        filtered
+            .units
+            .iter()
+            .map(|u| u.body.as_str())
+            .collect::<Vec<_>>(),
+        ["You are Char.", "KEEP"]
+    );
+    assert!(
+        filtered
+            .diagnostics
+            .iter()
+            .any(|d| d.id == "an" && d.reason == Reason::SessionDisableOverlay)
+    );
+}
