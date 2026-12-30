@@ -1,21 +1,31 @@
 # Starry Prompt Compiler
 
-Pure Dart package that compiles character, persona and worldbook material into prompts.
+Pure Rust prompt compiler; no Dart package or Flutter dependency.
 
 ## Boundary
 
-- Owns prompt assembly, worldbook recall (including BM25 ranking) and prompt profile models.
-- Consumed by `starry` and by `starry_injection_service`.
-- Contains no Flutter dependency and must stay platform-agnostic.
+- Owns deterministic prompt compilation, template expansion, knowledge matching,
+  recall and regex application, and frozen compilation results.
+- The public Rust API is `src/lib.rs`. The JSON C ABI in `ffi/` exposes the
+  same compilation authority to the Dart injection service.
+- Consumers supply authorized assets, history and explicit clock/variable/random
+  environment. The compiler does not own storage, network, model invocation or
+  the system clock. The execution runtime owns model capacity, admission and
+  continuation orchestration.
+- Host/native consumers pin a reviewed Cargo source revision; FFI consumers
+  verify build ID, ABI and schema metadata with the paired library.
 
-## Conventions
+## Conventions and verification
 
-- Timestamps that are persisted or exchanged must use a single, explicit time semantics.
-- Tests: `dart test` (177 cases as of 2026-09-19) must stay green; `dart analyze` must be clean.
+Use the Rust version in `rust-toolchain.toml` for reproducible local tests and
+the MSRV declared in `Cargo.toml`. Run:
+```sh
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
+```
 
-## Known governance context (2026-09-19)
-
-- Timestamp helpers are split between UTC and local-time semantics: 9 occurrences in this package
-  (plus 6 in `starry_domain_entities`). Production writes local time without a `Z` suffix.
-- Existing round-trip tests all feed `...Z` inputs, so they pass regardless of the defect.
-- BM25 recall is wired on the injection path but the host application still calls the old signature.
+A public Rust/C ABI removal requires actual cross-consumer validation. Maintain
+the explicit time/input semantics, compiler source pin and consumer receipts.
+Past implementation defects and test counts remain history rather than
+current source claims. Current specs, tests and the manifest define the project.

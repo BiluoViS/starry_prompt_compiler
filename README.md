@@ -4,31 +4,61 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-A pure Dart library that compiles character settings, worldbook entries, and conversation context into prompts. It expands macros, matches worldbook entries, and selects prompt content within a budget.
+A pure Rust prompt compiler for Starry's native assistant, character, preview and Forge paths, plus a JSON-in/JSON-out C ABI for the Dart injection service. There is no Dart package in this repository.
 
-Worldbook matching checks host-verified conditions, reached stages and speaker scope before recall. Exact projection identities support deduplication; `budget_priority` retains higher values first within a budget tier, independently of insertion order. Matching and admission expose structured traces.
+The compiler expands templates, matches knowledge, applies regex rules and records frozen content, source identities, equivalences and placement constraints. The caller supplies authorized assets, the current branch's history and an explicit clock, variable and random environment. Compilation does not access storage, the network, the system clock or a model.
 
-Hosts can use `prepareCandidates` expansion observations with `freezeCardProjections` to reuse native card field results and expand other Skill sections in the same frozen environment, without replaying macros during admission.
+The execution runtime owns model capacity, attachment and tool costs, history layout, budget selection and provider requests. It consumes the original frozen result for tool continuations and after compaction; it does not expand the source again. Retention priority and output order are separate.
 
 ## Quick start
 
-Clone this repository with Dart 3.9.2 or later and run either example:
+Use Rust 1.88 or later:
 
 ```sh
-dart pub get
-dart run example/domain.dart
-dart run example/character.dart
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
 ```
 
-The [domain example](example/domain.dart) freezes expanded assistant candidates. The [character example](example/character.dart) adds a character description and a user persona.
+The [public API](src/lib.rs) exposes `compile(&CompileInput) -> Result<Frozen, Error>`, local opening expansion, knowledge matching and regex preview. [Compilation tests](tests/compile.rs) provide complete inputs for assistants, characters, Persona and named knowledge outlets.
 
-Use [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) for domain planning, expansion and admission. The calling runtime owns final message assembly, model capacity and history policy.
+Production consumers must pin a reviewed Git revision and its source digest. For an offline build, provide the locked dependencies and Cargo source replacement configuration, then run with `--locked --offline`. `BUILD_ID` identifies the compiler source actually linked into a binary; the consumer also records its dependency lock and binary digest.
 
-This Dart engine depends on `starry_domain_entities` through a sibling path.
-Consumers import public assets directly from that package; this library does
-not re-export asset models. Publish entities before compiler and codec, then
-publish the injection service. Git distribution and the plugin's
-`core-source.json` require real published references.
+## C ABI
+
+`ffi/` builds `cdylib` and `staticlib` artifacts. Every request and response is a UTF-8 JSON envelope:
+
+```json
+{"ok":true,"result":{"...": "..."}}
+{"ok":false,"error":{"code":"invalid_input","message":"..."}}
+```
+
+Exports:
+
+- `starry_prompt_compiler_resolve`
+- `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_compile_fixed_edition`
+- `starry_prompt_compiler_prepare`
+- `starry_prompt_compiler_match`
+- `starry_prompt_compiler_admit`
+- `starry_prompt_compiler_admit_flat`
+- `starry_prompt_compiler_expand_macros`
+- `starry_prompt_compiler_apply_regex`
+- `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_metadata`
+- `starry_prompt_compiler_free`
+
+Rust allocates every response string; the caller owns it and must pass the original pointer to `starry_prompt_compiler_free`. Do not free it with another allocator.
+
+`starry_prompt_compiler_metadata` returns `core_build_id`, `ffi_abi_version`, and
+`schema_digest`. Dart callers should validate all three before serving requests.
+`STARRY_PROMPT_COMPILER_EXPECTED_BUILD_ID` can require an exact build ID match.
+
+## Consumers
+
+- `starry_injection_service` loads the shared library through `dart:ffi` and keeps HTTP, asset codecs and response shaping in Dart.
+- The DSH plugin sends fixed editions to the paired Workspace Host. The Host uses the injection service and its verified native library; the plugin does not bundle a compiler.
+- Native consumers pin a reviewed Cargo revision and verify `BUILD_ID`.
 
 ## License
 

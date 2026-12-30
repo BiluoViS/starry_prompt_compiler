@@ -4,27 +4,63 @@
 <h1 align="center">Starry Prompt Compiler</h1>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-一个纯 Dart 提示词编译库，将角色设定、世界书条目和对话上下文编译成提示词。支持展开宏、匹配世界书条目，以及在预算内筛选内容。
+Starry 原生助手、角色、预览和 Forge 路径使用的纯 Rust 提示词编译库，并提供 JSON 进、JSON 出的 C ABI，供 Dart 注入服务调用。本仓不再包含 Dart 包。
 
-世界书在召回前核验宿主确认的条件、已达阶段和发言角色，以完整投射身份精确去重。同预算层内，`budget_priority` 越大越先保留，与注入顺序独立；匹配和预算决策均提供结构化追踪。
+编译器展开模板、匹配知识、应用正则，返回冻结正文、来源身份、等价关系和位置约束。调用方提供已授权资料、当前分支历史，以及明确的时间、变量和随机环境。编译不访问存储、网络、系统时钟或模型。
 
-宿主可将 `prepareCandidates` 的展开记录交给 `freezeCardProjections`，复用原生卡字段结果，并在同一冻结环境中展开其他 Skill 段落；准入时不重放宏。
+执行 runtime 负责模型容量、附件和工具成本、历史布局、预算取舍及供应商请求。工具续轮与压缩后装配消费原冻结结果，不重新展开资料。保留优先级与输出顺序分别处理。
 
 ## 快速开始
 
-使用 Dart 3.9.2 或更新版本。克隆本仓库后，可直接运行示例：
+使用 Rust 1.88 或更新版本：
 
 ```sh
-dart pub get
-dart run example/domain.dart
-dart run example/character.dart
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
 ```
 
-[领域示例](example/domain.dart)冻结通用助手展开后的候选；[角色示例](example/character.dart)加入角色描述与用户人设。
+[公共 API](src/lib.rs)提供 `compile(&CompileInput) -> Result<Frozen, Error>`、本地开场白展开、知识匹配与正则预览。[编译测试](tests/compile.rs)包含助手、角色、Persona 和命名知识插槽的完整输入。
 
-使用 [`starry_prompt_compiler.dart`](lib/starry_prompt_compiler.dart) 完成领域规划、展开与准入。最终消息、模型容量与历史策略由调用方运行时负责。
+生产调用方须固定经审阅的 Git revision 与源码摘要。离线构建提供锁定依赖和 Cargo 来源替换配置，再使用 `--locked --offline`。`BUILD_ID` 标识二进制实际链接的编译器源码；调用方同时记录依赖锁和二进制摘要。
 
-本包通过兄弟 path 依赖公共领域实体；资产调用方直接引用实体包，编译器不转导出资产。发布顺序为 entities → compiler／codec → service。Git 分发与插件 `core-source.json` 仅使用真实公开提交。
+## C ABI
+
+`ffi/` 产出 `cdylib` 与 `staticlib`。所有请求和响应都是 UTF-8 JSON 信封：
+
+```json
+{"ok":true,"result":{"...": "..."}}
+{"ok":false,"error":{"code":"invalid_input","message":"..."}}
+```
+
+导出：
+
+- `starry_prompt_compiler_resolve`
+- `starry_prompt_compiler_compile`
+- `starry_prompt_compiler_compile_fixed_edition`
+- `starry_prompt_compiler_prepare`
+- `starry_prompt_compiler_match`
+- `starry_prompt_compiler_admit`
+- `starry_prompt_compiler_admit_flat`
+- `starry_prompt_compiler_expand_macros`
+- `starry_prompt_compiler_apply_regex`
+- `starry_prompt_compiler_build_id`
+- `starry_prompt_compiler_metadata`
+- `starry_prompt_compiler_free`
+
+响应字符串由 Rust 分配；调用方拥有它，必须把原指针交给 `starry_prompt_compiler_free`。不要用其他分配器释放。
+
+`starry_prompt_compiler_metadata` 返回 JSON 元数据，其中包含 `core_build_id`、
+`ffi_abi_version` 和 `schema_digest`。Dart 调用方在启动时应先读取并校验这三项，
+再处理请求；也可以设置 `STARRY_PROMPT_COMPILER_EXPECTED_BUILD_ID`，要求二进制与
+部署清单中的源码构建 ID 完全一致。元数据校验失败时应拒绝启动，避免把不匹配的
+动态库当成可用服务。
+
+## 调用方
+
+- `starry_injection_service` 通过 `dart:ffi` 加载动态库，HTTP、资产 codec 和响应整形仍留在 Dart。
+- DSH 插件将固定版角色交给已配对的 Workspace Host，由注入服务调用校验通过的原生库；插件不随包分发编译器。
+- 原生调用方固定经审阅的 Cargo revision，并校验 `BUILD_ID`。
 
 ## 许可证
 
